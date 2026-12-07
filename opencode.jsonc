@@ -1,0 +1,40 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "leader",
+
+  // Always-loaded, ultra-lean global engineering rules (~20 lines each).
+  // Deep workflows & checklists live in ~/.config/opencode/skills/ (loaded on-demand).
+  "instructions": [
+    "~/.config/opencode/rules/*.md"
+  ],
+
+  // Global safe defaults. Agent-specific permissions are appended after these,
+  // and the last matching rule wins.
+  "permissions": [
+    { "action": "read", "resource": "*", "effect": "allow" },
+    { "action": "read", "resource": "*.env", "effect": "ask" },
+    { "action": "read", "resource": "*.env.*", "effect": "ask" },
+    { "action": "read", "resource": "*.env.example", "effect": "allow" },
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "git branch *", "effect": "allow" },
+    { "action": "shell", "resource": "git push *", "effect": "deny" },
+    { "action": "shell", "resource": "rm -rf *", "effect": "deny" }
+  ],
+
+  // Optional per-agent model overrides.
+  // Leave commented to let every agent inherit the active session model.
+  // Uncomment any role to pin a specific provider/model[#variant].
+  "agents": {
+    // "leader": { "model": "anthropic/claude-sonnet-5-5" },
+    // "explorer": { "model": "anthropic/claude-sonnet-5-5" },
+    // "architect": { "model": "anthropic/claude-opus-5-5#high" },
+    // "ui-designer": { "model": "anthropic/claude-sonnet-5-5" },
+    // "backend-dev": { "model": "anthropic/claude-sonnet-5-5" },
+    // "frontend-dev": { "model": "anthropic/claude-sonnet-5-5" },
+    // "tester": { "model": "anthropic/claude-sonnet-5-5" },
+    // "code-reviewer": { "model": "anthropic/claude-opus-5-5#high" }
+  }
+}

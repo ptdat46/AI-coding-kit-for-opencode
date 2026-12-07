@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Delivery Run Tasks",
+  "type": "object",
+  "required": ["run_id", "tasks"],
+  "properties": {
+    "run_id": { "type": "string" },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "owner", "title", "status", "depends_on", "allowed_paths", "verification_cmd", "brief_path"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^T-[0-9]{2,}$" },
+          "owner": { "type": "string", "enum": ["backend-dev", "frontend-dev", "ui-designer"] },
+          "title": { "type": "string" },
+          "status": { "type": "string", "enum": ["PENDING", "IN_PROGRESS", "DONE", "BLOCKED"] },
+          "depends_on": { "type": "array", "items": { "type": "string" } },
+          "allowed_paths": { "type": "array", "items": { "type": "string" } },
+          "verification_cmd": { "type": "string" },
+          "brief_path": { "type": "string" }
+        }
+      }
+    }
+  }
+}

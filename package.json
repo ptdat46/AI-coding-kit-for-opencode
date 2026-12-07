@@ -1,0 +1,23 @@
+{
+  "name": "ai-coding-kit-for-opencode",
+  "version": "1.0.0",
+  "description": "Lean, tech-stack-agnostic multi-agent delivery kit for OpenCode V2 (8 agents, 10 commands, DESIGN.md & templates)",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "ai-coding-kit-for-opencode": "./bin/install.mjs"
+  },
+  "files": [
+    "bin/",
+    "agents/",
+    "commands/",
+    "rules/",
+    "skills/",
+    "AGENTS.md",
+    "opencode.jsonc",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
