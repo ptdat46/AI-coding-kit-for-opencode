@@ -2,12 +2,13 @@
 
 A lean, tech-stack-agnostic, file-state multi-agent software delivery kit built natively for **OpenCode V2**.
 
-Inspired by the disciplined engineering workflows of `mattpocock/skills`, `affaan-m/ECC`, `msitarzewski/agency-agents`, and `VoltAgent/awesome-design-md`, stripped down to **8 focused agents**, **3 always-loaded rules**, **8 on-demand skills**, and **10 slash commands** so you stay in control without context bloat.
+Inspired by the disciplined engineering workflows of `mattpocock/skills`, `affaan-m/ECC`, `msitarzewski/agency-agents`, and `VoltAgent/awesome-design-md`, stripped down to **8 focused agents**, **4 always-loaded rules**, **8 on-demand skills**, and **10 slash commands** so you stay in control without context bloat.
 
 ## Always-Loaded Rules (`rules/`, ~20 lines each)
 - `core-discipline.md` — Artifact-first state, tech-stack agnostic, minimal scoped diffs, evidence over claims, anti-infinite-loop.
 - `security-baseline.md` — AuthN+AuthZ on every boundary, input validation, zero secrets, safe migrations & idempotency.
 - `ui-consistency.md` — `DESIGN.md` as source of truth, single canonical App Shell/Header, design tokens, complete UI states.
+- `language.md` — Configured working & Q&A language (`vi` Tiếng Việt / `en` English, chosen during install; overridable per project in `AGENTS.md`).
 
 ## On-Demand Skills (`skills/`, loaded only when needed)
 - `delivery-workflow` — Pipeline state machine, approval gates, bounded retries, mid-run scope changes.
@@ -40,17 +41,21 @@ Works on **Windows, macOS, and Linux** (requires Node.js 18+):
 npx github:ptdat46/AI-coding-kit-for-opencode
 ```
 
-*(Replace `<your-username>` with your GitHub username after pushing this repo. Works with both public and private GitHub repos as long as your machine has Git/SSH auth configured.)*
+During installation, you will be prompted to choose your **working & Q&A language** (`1) Tiếng Việt (vi)` [default] or `2) English (en)`). You can also pass it directly as a flag:
 
 Useful installer flags:
 ```bash
+# Install with Tiếng Việt or English non-interactively
+npx github:ptdat46/AI-coding-kit-for-opencode --lang vi --yes
+npx github:ptdat46/AI-coding-kit-for-opencode --lang en --yes
+
 # Preview what will be installed without touching files
 npx github:ptdat46/AI-coding-kit-for-opencode --dry-run
 
 # Overwrite existing opencode.jsonc (automatic backup is created first)
 npx github:ptdat46/AI-coding-kit-for-opencode --force-config
 
-# Uninstall kit agents, commands, and skills
+# Uninstall kit agents, commands, rules, and skills
 npx github:ptdat46/AI-coding-kit-for-opencode --uninstall
 ```
 
@@ -58,7 +63,7 @@ npx github:ptdat46/AI-coding-kit-for-opencode --uninstall
 
 ```bash
 git clone <your-repo-url> ~/AI-coding-kit-for-opencode
-bash ~/AI-coding-kit-for-opencode/install.sh --symlink
+bash ~/AI-coding-kit-for-opencode/install.sh --symlink --lang vi
 ```
 
 Verify in OpenCode:
@@ -74,8 +79,9 @@ To pin specific models per role, edit `~/.config/opencode/opencode.jsonc` (or pr
 ## Daily Workflow
 
 1. **New or existing project**: run `/init-project`
-   - Confirms architecture & tech stack
-   - Sets up root `AGENTS.md` + `DESIGN.md` (can adapt any brand/URL from `awesome-design-md`)
+   - Runs **Project Discovery Q&A** first (ý nghĩa/mục đích dự án, người dùng mục tiêu, MVP scope & non-goals, ràng buộc vận hành, brand vibe)
+   - Recommends & confirms the most fitting **architecture & tech stack** (with rationale)
+   - Sets up root `AGENTS.md` + `DESIGN.md` (tailored to product purpose; can adapt any brand/URL from `awesome-design-md`)
    - Recommends stack-specific skills or installs skills from URLs you provide
 2. **Start a feature**: `/feature Add Stripe payment for invoices` → review `spec.md` (Gate 1)
 3. **Plan tasks**: `/plan` → review `plan.md` & `tasks.json` (Gate 2)

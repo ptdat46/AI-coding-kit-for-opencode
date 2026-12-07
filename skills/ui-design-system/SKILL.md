@@ -8,11 +8,12 @@ description: Authoring and enforcing 9-section DESIGN.md (awesome-design-md / Go
 Inspired by `VoltAgent/awesome-design-md` and Google Stitch's `DESIGN.md` specification. Use in `ui-designer`, `frontend-dev`, and `code-reviewer`.
 
 ## 1. Establishing `DESIGN.md` (During `/init-project`)
-1. Ask the user whether to:
+1. Read the project's **Product Purpose, Target Users, and Brand Vibe** (from `/init-project` Q&A or root `AGENTS.md`) first so every visual decision serves the product's meaning and audience.
+2. Ask the user (in the configured working language) whether to:
    - Adapt a reference design style from `awesome-design-md` (e.g., Linear, Vercel, Stripe, Notion, Supabase, or a URL the user provides), OR
    - Define a custom visual direction (light/dark, accent color, density, font pairing).
-2. Author root `DESIGN.md` with all 9 sections from `delivery-templates/templates/DESIGN.md`.
-3. **Lock Section 5 (Shared App Shell Contract)** explicitly:
+3. Author root `DESIGN.md` with all 9 sections from `delivery-templates/templates/DESIGN.md`.
+4. **Lock Section 5 (Shared App Shell Contract)** explicitly:
    - Define the exact single `AppShell`, `Header` (height, sticky behavior, slots), `Sidebar`, and `Footer` component paths.
    - State clearly that individual pages MUST render inside `AppShell` and MUST NOT define custom headers.
 

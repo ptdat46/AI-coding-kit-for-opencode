@@ -1,6 +1,10 @@
 # AI-coding-kit-for-opencode — Global Contract
 
-Core engineering, security, and UI rules live in `~/.config/opencode/rules/*.md`. Project-specific stack, verification commands, and visual tokens live in each project's root `AGENTS.md` and `DESIGN.md`.
+Core engineering, security, UI, and language rules live in `~/.config/opencode/rules/*.md`. Project-specific purpose, stack, verification commands, and visual tokens live in each project's root `AGENTS.md` and `DESIGN.md`.
+
+## Communication Language
+- Always follow `~/.config/opencode/rules/language.md` (and any per-project `Working Language` override in root `AGENTS.md`) for all user-facing Q&A, Gate summaries, plans, and explanations.
+- Keep code identifiers, file paths, commands, and standard JSON worker output keys in English.
 
 ## Team Roster
 - `leader` (primary): Orchestrates pipeline state in `.workspace/runs/<run-id>/`, enforces Approval Gates, never edits source code.
