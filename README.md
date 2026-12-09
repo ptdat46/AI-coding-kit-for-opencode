@@ -1,117 +1,117 @@
 # AI-coding-kit-for-opencode
 
-Bộ multi-agent & workflow chuẩn cho **OpenCode V2** chuyên làm phần mềm (web, app, backend, CLI).
-Cửa vào chính là agent **`tech-lead`** — tự điều phối các subagent (`explorer`, `architect`, `ui-designer`, `backend-dev`, `frontend-dev`, `tester`, `code-reviewer`) và lưu trạng thái vào `.workspace/`.
+A lean multi-agent & workflow kit for **OpenCode V2**, built for software delivery (web, app, backend, CLI).
+Its main entry point is the **`tech-lead`** primary agent — orchestrating specialist subagents (`explorer`, `architect`, `ui-designer`, `backend-dev`, `frontend-dev`, `tester`, `code-reviewer`) with file-based state persisted in `.workspace/`.
 
 ---
 
-## 1. Cách cài đặt
+## 1. Installation
 
-Yêu cầu: **Node.js 18+** (hỗ trợ Windows, macOS, Linux).
+Requires **Node.js 18+** (Windows, macOS, Linux).
 
 ```bash
 npx github:ptdat46/AI-coding-kit-for-opencode
 ```
 
-Một số tùy chọn hay dùng:
+Useful flags:
 
 ```bash
-# Cài nhanh không hỏi (chọn sẵn ngôn ngữ vi hoặc en)
-npx github:ptdat46/AI-coding-kit-for-opencode --lang vi --yes
+# Non-interactive install with a preset working language (vi or en)
 npx github:ptdat46/AI-coding-kit-for-opencode --lang en --yes
+npx github:ptdat46/AI-coding-kit-for-opencode --lang vi --yes
 
-# Xem trước file sẽ cài mà không ghi đè
+# Preview files without modifying anything
 npx github:ptdat46/AI-coding-kit-for-opencode --dry-run
 
-# Ghi đè opencode.jsonc (tự động backup bản cũ)
+# Overwrite existing opencode.jsonc (automatic backup created first)
 npx github:ptdat46/AI-coding-kit-for-opencode --force-config
 
-# Gỡ cài đặt
+# Uninstall kit agents, commands, rules, and skills
 npx github:ptdat46/AI-coding-kit-for-opencode --uninstall
 ```
 
-Kiểm tra sau khi cài:
+Verify installation:
 
 ```bash
 opencode debug agents
 ```
 
-Thêm vào `.gitignore` của dự án bạn làm việc:
+Add `.workspace/` to `.gitignore` in each target project:
 
 ```gitignore
 .workspace/
 ```
 
-*(Tùy chọn)* **Gán model riêng cho từng role:** Mặc định mọi agent kế thừa model của session hiện tại. Muốn pin model riêng, sửa block `"agent"` trong `~/.config/opencode/opencode.json` (hoặc `opencode.jsonc`).
+*(Optional)* **Pin models per role:** By default, all agents inherit your active session model. To assign specific models per agent, edit the `"agent"` block in `~/.config/opencode/opencode.json` (or `opencode.jsonc`).
 
 ---
 
-## 2. Cách sử dụng
+## 2. Usage
 
-Mở OpenCode trong thư mục dự án, chọn primary agent **`tech-lead`** và dùng các slash command theo nhu cầu:
+Open OpenCode in your project directory, select the **`tech-lead`** primary agent, and run the slash command for your task:
 
-| Tình huống | Lệnh |
+| Use Case | Command |
 | --- | --- |
-| Khởi tạo dự án mới / chuẩn hóa dự án cũ | `/init-project [mô tả ngắn]` |
-| Làm tính năng mới (từ spec → plan → code) | `/feature <mô tả>` → `/plan` → `/task` |
-| Sửa bug có regression test | `/debug <mô tả lỗi>` |
-| Chạy test / kiểm tra độc lập | `/test [phạm vi]` |
-| Review code độc lập | `/review [phạm vi]` |
-| Tạm dừng / đổi model / mở session mới | `/handoff` → `/resume` |
-| Xem tiến độ hiện tại | `/status` |
+| Initialize a new project or standardize an existing one | `/init-project [short description]` |
+| Build a new feature (spec → plan → code) | `/feature <description>` → `/plan` → `/task` |
+| Fix a bug with a regression test | `/debug <issue description>` |
+| Run independent verification / tests | `/test [scope]` |
+| Run independent code review | `/review [scope]` |
+| Pause / switch model / open a new session | `/handoff` → `/resume` |
+| Check current progress | `/status` |
 
 ---
 
-## 3. Workflow bên dưới của từng cách sử dụng
+## 3. Underlying Workflows
 
-### A. Khởi tạo dự án — `/init-project`
+### A. Project Initialization — `/init-project`
 ```text
-explorer (quét repo)
-  -> tech-lead hỏi Discovery Q&A (mục đích, user, MVP, ràng buộc, UI vibe)
-  -> Đề xuất Architecture, Tech Stack, DESIGN.md, Project Skills
-  -> [Người dùng xác nhận]
-  -> Tạo AGENTS.md + DESIGN.md (ui-designer) + .opencode/ + .workspace/
+explorer (inspects repo)
+  -> tech-lead runs Discovery Q&A (purpose, target users, MVP scope, constraints, UI vibe)
+  -> Proposes Architecture, Tech Stack, DESIGN.md, Project Skills
+  -> [User confirms]
+  -> Writes AGENTS.md + DESIGN.md (ui-designer) + .opencode/ + .workspace/
 ```
 
-### B. Làm tính năng mới — `/feature` → `/plan` → `/task`
+### B. Feature Delivery — `/feature` → `/plan` → `/task`
 ```text
-1. /feature <mô tả>
-   tech-lead (hỏi làm rõ nếu mơ hồ)
-     -> explorer (viết research.md)
-     -> ui-designer (viết ui-spec.md nếu có UI)
-     -> architect [SPEC] (viết spec.md + ADR)
-     -> ⛔ GATE 1: Người dùng duyệt spec.md
+1. /feature <description>
+   tech-lead (clarifies ambiguities if needed)
+     -> explorer (writes research.md)
+     -> ui-designer (writes ui-spec.md if UI is involved)
+     -> architect [SPEC] (writes spec.md + ADR)
+     -> GATE 1: User approves spec.md
 
 2. /plan
-   architect [PLAN] (tách plan.md, tasks.json, briefs/T-xx.md)
-     -> ⛔ GATE 2: Người dùng duyệt kế hoạch & danh sách task
+   architect [PLAN] (splits into plan.md, tasks.json, briefs/T-xx.md)
+     -> GATE 2: User approves plan & task list
 
-3. /task [T-xx]   (lặp cho từng task)
-   backend-dev / frontend-dev / ui-designer (code đúng 1 task)
-     -> tester (chạy lệnh verify thật, phải exit code 0)
-     -> code-reviewer (review diff độc lập)
-     -> Nếu fail: ghi Fix Context và retry tối đa 2 lần; quá 2 lần -> handoff.md
-   Khi xong toàn bộ task:
+3. /task [T-xx]   (repeats per task)
+   backend-dev / frontend-dev / ui-designer (implements 1 scoped task)
+     -> tester (runs real verification commands, must exit 0)
+     -> code-reviewer (independent diff audit)
+     -> On failure: appends Fix Context and retries up to 2 times; >2 retries -> handoff.md
+   Once all tasks are DONE:
      -> tester (full suite) + code-reviewer (full diff)
-     -> ⛔ GATE 3: Người dùng duyệt Diff / PR trước khi commit
+     -> GATE 3: User approves Diff / PR before commit
 ```
 
-### C. Sửa bug — `/debug <mô tả lỗi>`
+### C. Bug Fix — `/debug <issue>`
 ```text
-explorer (tìm root cause & test hiện có)
-  -> Nếu cần đổi API/DB/kiến trúc: ⛔ Dừng hỏi người dùng
-  -> tech-lead tạo bug brief (briefs/BUG-01.md)
-  -> backend-dev / frontend-dev (viết failing regression test trước -> fix tối thiểu)
-  -> tester (verify exit code 0)
-  -> code-reviewer (kiểm tra scope & regression)
-  -> Retry tối đa 2 lần nếu fail
+explorer (locates root cause & existing tests)
+  -> If API/DB/architecture change is required: STOP and ask user
+  -> tech-lead writes bug brief (briefs/BUG-01.md)
+  -> backend-dev / frontend-dev (adds failing regression test first -> minimal fix)
+  -> tester (verifies exit code 0)
+  -> code-reviewer (checks scope & regressions)
+  -> Retries up to 2 times on failure
 ```
 
-### D. Kiểm tra & Review độc lập — `/test`, `/review`
-- **`/test [phạm vi]`**: gọi thẳng subagent `tester` chạy lệnh typecheck/lint/test thật, xuất báo cáo có lệnh + exit code vào `.workspace/runs/<run-id>/reports/`.
-- **`/review [phạm vi]`**: gọi thẳng subagent `code-reviewer` (fresh context) rà `git diff` theo checklist kỹ thuật/bảo mật/UI, tách rõ lỗi `BLOCKING` và gợi ý `NON-BLOCKING`.
+### D. Independent Verification & Review — `/test`, `/review`
+- **`/test [scope]`**: dispatches `tester` directly to run real typecheck/lint/test commands and log commands + exit codes to `.workspace/runs/<run-id>/reports/`.
+- **`/review [scope]`**: dispatches `code-reviewer` (fresh context) to audit `git diff` against engineering, security, and `DESIGN.md` standards, separating `BLOCKING` issues from `NON-BLOCKING` suggestions.
 
-### E. Lưu phiên & Xem tiến độ — `/handoff`, `/resume`, `/status`
-- **`/handoff`**: `tech-lead` ghi trạng thái đang làm, blocker và bước tiếp theo vào `.workspace/runs/<run-id>/handoff.md` để đổi model hoặc tắt máy không mất ngữ cảnh.
-- **`/resume [run-id]`**: đọc lại `state.json`, `tasks.json`, `handoff.md` và tiếp tục đúng điểm dừng.
-- **`/status`**: đọc `state.json` & `tasks.json` (read-only) để in bảng tiến độ, trạng thái 3 Gate và lệnh tiếp theo nên chạy.
+### E. Session Handoff & Progress — `/handoff`, `/resume`, `/status`
+- **`/handoff`**: `tech-lead` writes completed work, current blocker, and next step to `.workspace/runs/<run-id>/handoff.md` so you can switch models or sessions without losing context.
+- **`/resume [run-id]`**: reads `state.json`, `tasks.json`, and `handoff.md` from disk and resumes from the exact stopping point.
+- **`/status`**: reads `state.json` & `tasks.json` (read-only) and prints task progress, gate status, and the recommended next command.
