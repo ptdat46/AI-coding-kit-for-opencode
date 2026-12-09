@@ -43,6 +43,10 @@ const options = {
   targetDir: null,
   lang: null,
   nonInteractive: false,
+  firecrawlKey: null,
+  apifyToken: null,
+  enableScrapling: false,
+  skipMcp: false,
   help: false,
 };
 
@@ -56,6 +60,18 @@ for (let i = 0; i < args.length; i++) {
     options.uninstall = true;
   } else if (arg === "--yes" || arg === "-y" || arg === "--non-interactive") {
     options.nonInteractive = true;
+  } else if (arg === "--skip-mcp") {
+    options.skipMcp = true;
+  } else if (arg === "--scrapling") {
+    options.enableScrapling = true;
+  } else if (arg === "--firecrawl-key" && args[i + 1]) {
+    options.firecrawlKey = args[++i].trim();
+  } else if (arg.startsWith("--firecrawl-key=")) {
+    options.firecrawlKey = arg.slice("--firecrawl-key=".length).trim();
+  } else if (arg === "--apify-token" && args[i + 1]) {
+    options.apifyToken = args[++i].trim();
+  } else if (arg.startsWith("--apify-token=")) {
+    options.apifyToken = arg.slice("--apify-token=".length).trim();
   } else if (arg === "--lang" && args[i + 1]) {
     const parsed = normalizeLang(args[++i]);
     if (!parsed) {
@@ -88,13 +104,17 @@ Usage:
   npx github:ptdat46/AI-coding-kit-for-opencode [options]
 
 Options:
-  --lang <vi|en>   Set working/Q&A language (vi = Tiếng Việt, en = English)
-  --yes, -y        Skip interactive prompts (uses --lang or default: vi)
-  --force-config   Overwrite existing opencode.jsonc (backup is always created first)
-  --dry-run        Preview actions without modifying any files
-  --uninstall      Remove kit agents, commands, rules, and skills from OpenCode config
-  --target <dir>   Install into a custom directory (default: ~/.config/opencode)
-  -h, --help       Show this help message
+  --lang <vi|en>         Set working/Q&A language (vi = Tiếng Việt, en = English)
+  --yes, -y              Skip interactive prompts (uses flags or defaults)
+  --firecrawl-key <key>  Configure Firecrawl MCP server in OpenCode config (optional)
+  --apify-token <token>  Configure Apify MCP server in OpenCode config (optional)
+  --scrapling            Configure local free Scrapling MCP server (requires scrapling)
+  --skip-mcp             Skip interactive scraper/MCP setup prompts
+  --force-config         Overwrite existing opencode.jsonc (backup is always created first)
+  --dry-run              Preview actions without modifying any files
+  --uninstall            Remove kit agents, commands, rules, and skills from OpenCode config
+  --target <dir>         Install into a custom directory (default: ~/.config/opencode)
+  -h, --help             Show this help message
 `);
   process.exit(0);
 }
@@ -215,6 +235,191 @@ async function promptLanguage() {
   }
 }
 
+async function promptResearchConnectors(langCode) {
+  const result = {
+    firecrawlKey: options.firecrawlKey || null,
+    apifyToken: options.apifyToken || null,
+    enableScrapling: options.enableScrapling,
+  };
+
+  if (options.skipMcp || options.nonInteractive || !input.isTTY || !output.isTTY) {
+    return result;
+  }
+
+  const isVi = langCode === "vi";
+  const rl = readline.createInterface({ input, output });
+  try {
+    console.log(
+      isVi
+        ? "\n[Tùy chọn] Cấu hình Web/Social Scraper MCP cho lệnh /research:"
+        : "\n[Optional] Configure Web/Social Scraper MCPs for /research:"
+    );
+    console.log(
+      isVi
+        ? "  (Nhấn Enter để bỏ qua — nếu không có API key, /research sẽ tự động fallback sang công cụ miễn phí.)"
+        : "  (Press Enter to skip — without API keys, /research automatically falls back to free tools.)"
+    );
+
+    if (!result.firecrawlKey) {
+      const fc = (
+        await rl.question(
+          isVi
+            ? "  - Firecrawl API key (web/báo chí/crawl sạch, để trống để bỏ qua): "
+            : "  - Firecrawl API key (clean web/news crawl, leave blank to skip): "
+        )
+      ).trim();
+      if (fc) result.firecrawlKey = fc;
+    }
+
+    if (!result.apifyToken) {
+      const apify = (
+        await rl.question(
+          isVi
+            ? "  - Apify API token (Shopee/Facebook/Threads/TikTok, để trống để bỏ qua): "
+            : "  - Apify API token (Shopee/Facebook/Threads/TikTok, leave blank to skip): "
+        )
+      ).trim();
+      if (apify) result.apifyToken = apify;
+    }
+
+    if (!result.enableScrapling) {
+      const sc = (
+        await rl.question(
+          isVi
+            ? "  - Bật Scrapling MCP local miễn phí? (cần đã cài pip install 'scrapling[ai]') [y/N]: "
+            : "  - Enable free local Scrapling MCP? (requires pip install 'scrapling[ai]') [y/N]: "
+        )
+      )
+        .trim()
+        .toLowerCase();
+      if (sc === "y" || sc === "yes") result.enableScrapling = true;
+    }
+
+    return result;
+  } finally {
+    rl.close();
+  }
+}
+
+function stripJsonComments(raw) {
+  let out = "";
+  let inString = false;
+  let escape = false;
+  let inLineComment = false;
+  let inBlockComment = false;
+
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    const next = raw[i + 1];
+
+    if (inLineComment) {
+      if (ch === "\n") {
+        inLineComment = false;
+        out += ch;
+      }
+      continue;
+    }
+    if (inBlockComment) {
+      if (ch === "*" && next === "/") {
+        inBlockComment = false;
+        i++;
+      }
+      continue;
+    }
+    if (inString) {
+      out += ch;
+      if (escape) {
+        escape = false;
+      } else if (ch === "\\") {
+        escape = true;
+      } else if (ch === '"') {
+        inString = false;
+      }
+      continue;
+    }
+
+    if (ch === '"') {
+      inString = true;
+      out += ch;
+    } else if (ch === "/" && next === "/") {
+      inLineComment = true;
+      i++;
+    } else if (ch === "/" && next === "*") {
+      inBlockComment = true;
+      i++;
+    } else {
+      out += ch;
+    }
+  }
+
+  return out.replace(/,\s*([}\]])/g, "$1");
+}
+
+function buildSelectedMcpServers(connectors) {
+  const servers = {};
+  if (connectors.firecrawlKey) {
+    servers.firecrawl = {
+      type: "local",
+      command: ["npx", "-y", "firecrawl-mcp"],
+      environment: {
+        FIRECRAWL_API_KEY: connectors.firecrawlKey,
+      },
+    };
+  }
+  if (connectors.apifyToken) {
+    servers.apify = {
+      type: "remote",
+      url: "https://mcp.apify.com",
+      oauth: false,
+      headers: {
+        Authorization: `Bearer ${connectors.apifyToken}`,
+      },
+    };
+  }
+  if (connectors.enableScrapling) {
+    servers.scrapling = {
+      type: "local",
+      command: ["scrapling", "mcp"],
+    };
+  }
+  return servers;
+}
+
+function mergeMcpIntoConfig(configPath, mcpServers) {
+  const names = Object.keys(mcpServers);
+  if (names.length === 0) return [];
+
+  if (options.dryRun) {
+    console.log(`  [dry-run] merge mcp.servers (${names.join(", ")}) -> ${configPath}`);
+    return names;
+  }
+
+  let parsed;
+  try {
+    const raw = fs.readFileSync(configPath, "utf8");
+    parsed = JSON.parse(stripJsonComments(raw));
+  } catch (err) {
+    console.warn(
+      `Warning: Could not parse ${configPath} to add MCP servers (${err.message}). Please add them manually under "mcp.servers".`
+    );
+    return [];
+  }
+
+  if (!parsed || typeof parsed !== "object") parsed = {};
+  if (!parsed.mcp || typeof parsed.mcp !== "object") parsed.mcp = {};
+  if (!parsed.mcp.servers || typeof parsed.mcp.servers !== "object") {
+    parsed.mcp.servers = {};
+  }
+
+  for (const [name, cfg] of Object.entries(mcpServers)) {
+    parsed.mcp.servers[name] = cfg;
+  }
+
+  backupIfExists(configPath);
+  fs.writeFileSync(configPath, JSON.stringify(parsed, null, 2) + "\n", "utf8");
+  return names;
+}
+
 const agentFiles = listMarkdownFiles(path.join(KIT_ROOT, "agents"));
 const commandFiles = listMarkdownFiles(path.join(KIT_ROOT, "commands"));
 const ruleFiles = listMarkdownFiles(path.join(KIT_ROOT, "rules"));
@@ -243,6 +448,8 @@ if (options.uninstall) {
 
 const selectedLang = await promptLanguage();
 const langInfo = LANGUAGES[selectedLang];
+const selectedConnectors = await promptResearchConnectors(selectedLang);
+const selectedMcpServers = buildSelectedMcpServers(selectedConnectors);
 
 console.log(`\nInstalling AI-coding-kit-for-opencode into: ${TARGET_DIR}`);
 console.log(`Working language: ${langInfo.short}`);
@@ -287,21 +494,23 @@ for (const dir of skillDirs) {
   );
 }
 
-// 6. Global opencode.jsonc
+// 6. Global opencode.jsonc / opencode.json
 const jsoncPath = path.join(TARGET_DIR, "opencode.jsonc");
 const jsonPath = path.join(TARGET_DIR, "opencode.json");
 const hasConfig = fs.existsSync(jsoncPath) || fs.existsSync(jsonPath);
+let activeConfigPath = fs.existsSync(jsonPath) ? jsonPath : jsoncPath;
 
 if (!hasConfig || options.forceConfig) {
   copyItem(path.join(KIT_ROOT, "opencode.jsonc"), jsoncPath);
+  activeConfigPath = jsoncPath;
 } else {
-  console.log(
-    `Kept existing OpenCode config (${fs.existsSync(jsoncPath) ? jsoncPath : jsonPath}).`
-  );
+  console.log(`Kept existing OpenCode config (${activeConfigPath}).`);
   console.log(
     '  Tip: ensure "instructions": ["~/.config/opencode/rules/*.md"] is included, or pass --force-config.'
   );
 }
+
+const configuredMcps = mergeMcpIntoConfig(activeConfigPath, selectedMcpServers);
 
 console.log("\nInstalled:");
 console.log(`  - AGENTS.md`);
@@ -310,6 +519,11 @@ console.log(`  - ${ruleFiles.length} rules (${ruleFiles.join(", ")})`);
 console.log(`  - ${agentFiles.length} agents (${agentFiles.map((f) => f.replace(/\.md$/, "")).join(", ")})`);
 console.log(`  - ${commandFiles.length} commands (${commandFiles.map((f) => "/" + f.replace(/\.md$/, "")).join(", ")})`);
 console.log(`  - ${skillDirs.length} skills (${skillDirs.join(", ")})`);
+if (configuredMcps.length > 0) {
+  console.log(`  - Research MCPs: ${configuredMcps.join(", ")} (saved in ${activeConfigPath})`);
+} else {
+  console.log(`  - Research MCPs: none configured (auto-fallback to free built-in/local tools)`);
+}
 
 if (backupCreated) {
   console.log(`\nPrevious files backed up to:\n  ${BACKUP_DIR}`);
@@ -318,4 +532,4 @@ if (backupCreated) {
 console.log("\nNext steps:");
 console.log("  1. Run: opencode debug agents");
 console.log("  2. Open any project in OpenCode and run: /init-project");
-console.log("  3. Start a feature with: /feature <description>");
+console.log("  3. Start coding with: /feature <description>  OR  research with: /research <topic>");

@@ -28,6 +28,7 @@
   // Leave commented to let every agent inherit the active session model.
   // Uncomment any role to pin a specific provider/model[#variant].
   "agent": {
+    // Software Delivery Team
     // "tech-lead": { "model": "anthropic/claude-sonnet-5-5" },
     // "explorer": { "model": "anthropic/claude-sonnet-5-5" },
     // "architect": { "model": "anthropic/claude-opus-5-5#high" },
@@ -35,6 +36,16 @@
     // "backend-dev": { "model": "anthropic/claude-sonnet-5-5" },
     // "frontend-dev": { "model": "anthropic/claude-sonnet-5-5" },
     // "tester": { "model": "anthropic/claude-sonnet-5-5" },
-    // "code-reviewer": { "model": "anthropic/claude-opus-5-5#high" }
+    // "code-reviewer": { "model": "anthropic/claude-opus-5-5#high" },
+
+    // Web & Social Research Team
+    // "research-lead": { "model": "anthropic/claude-opus-5-5" },
+    // "web-collector": { "model": "anthropic/claude-sonnet-5-5" },
+    // "research-auditor": { "model": "anthropic/claude-sonnet-5-5" }
   }
+
+  // Optional MCP connectors for /research (auto-falls back to free local/built-in tools when omitted):
+  // - Paid/Hosted (Tier 1): Firecrawl MCP (firecrawl-mcp), Apify MCP (https://mcp.apify.com)
+  // - Free Local OSS (Tier 2): Scrapling MCP (scrapling mcp), Crawl4AI MCP, Agent-Reach CLI
+  // - Built-in (Tier 3): OpenCode websearch, webfetch, in-app browser (works out of the box)
 }

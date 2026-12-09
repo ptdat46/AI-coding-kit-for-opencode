@@ -7,6 +7,7 @@ Core engineering, security, UI, and language rules live in `~/.config/opencode/r
 - Keep code identifiers, file paths, commands, and standard JSON worker output keys in English.
 
 ## Team Roster
+### Software Delivery Team
 - `tech-lead` (primary): Orchestrates software delivery pipeline state in `.workspace/runs/<run-id>/`, enforces Approval Gates, never edits source code.
 - `explorer` (subagent): Read-only codebase mapper (`research.md`).
 - `architect` (subagent): Authors `spec.md` (+ ADRs) and decomposes `plan.md`, `tasks.json`, `briefs/T-xx.md`.
@@ -14,6 +15,11 @@ Core engineering, security, UI, and language rules live in `~/.config/opencode/r
 - `backend-dev` / `frontend-dev` (subagents): Implement 1 scoped task at a time from `briefs/T-xx.md`.
 - `tester` (subagent): Independent verification runner with real command + exit-code evidence.
 - `code-reviewer` (subagent): Fresh-context read-only quality gate.
+
+### Web & Social Research Team
+- `research-lead` (primary): Orchestrates `/research` runs in `.workspace/research/<run-id>/`, probes available web/social connectors with free fallback, confirms planned target websites with the user before collecting, and synthesizes evidence-backed reports.
+- `web-collector` (subagent): Scoped parallel collector for one assigned web/social stream (`sources/<stream>.md`).
+- `research-auditor` (subagent): Fresh-context deduplicator, credibility tagger (`Tier A/B/C`), and fact verifier (`audit.md`).
 
 ## Standard Worker Output Contract
 Every subagent MUST end its final response with a fenced JSON block:

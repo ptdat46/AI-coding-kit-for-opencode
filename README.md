@@ -1,7 +1,9 @@
 # AI-coding-kit-for-opencode
 
-A lean multi-agent & workflow kit for **OpenCode V2**, built for software delivery (web, app, backend, CLI).
-Its main entry point is the **`tech-lead`** primary agent — orchestrating specialist subagents (`explorer`, `architect`, `ui-designer`, `backend-dev`, `frontend-dev`, `tester`, `code-reviewer`) with file-based state persisted in `.workspace/`.
+A lean multi-agent & workflow kit for **OpenCode V2**, built for **software delivery** (web, app, backend, CLI) and **structured web/market/social research**.
+It provides two primary entry points:
+- **`tech-lead`** — orchestrates software delivery subagents (`explorer`, `architect`, `ui-designer`, `backend-dev`, `frontend-dev`, `tester`, `code-reviewer`) with state in `.workspace/runs/`.
+- **`research-lead`** — orchestrates web, market, social, and knowledge research subagents (`web-collector`, `research-auditor`) with state in `.workspace/research/`.
 
 ---
 
@@ -19,6 +21,10 @@ Useful flags:
 # Non-interactive install with a preset working language (vi or en)
 npx github:ptdat46/AI-coding-kit-for-opencode --lang en --yes
 npx github:ptdat46/AI-coding-kit-for-opencode --lang vi --yes
+
+# Configure optional web/social scraper MCP keys during install (or omit to auto-fallback to free tools)
+npx github:ptdat46/AI-coding-kit-for-opencode --lang vi --firecrawl-key fc-xxx --apify-token apify_api_xxx --yes
+npx github:ptdat46/AI-coding-kit-for-opencode --lang vi --scrapling --yes
 
 # Preview files without modifying anything
 npx github:ptdat46/AI-coding-kit-for-opencode --dry-run
@@ -57,6 +63,7 @@ Open OpenCode in your project directory, select the **`tech-lead`** primary agen
 | Fix a bug with a regression test | `/debug <issue description>` |
 | Run independent verification / tests | `/test [scope]` |
 | Run independent code review | `/review [scope]` |
+| Research web, job market, products/Shopee, social trends, or tech topics | `/research <question or topic>` |
 | Pause / switch model / open a new session | `/handoff` → `/resume` |
 | Check current progress | `/status` |
 
@@ -115,3 +122,14 @@ explorer (locates root cause & existing tests)
 - **`/handoff`**: `tech-lead` writes completed work, current blocker, and next step to `.workspace/runs/<run-id>/handoff.md` so you can switch models or sessions without losing context.
 - **`/resume [run-id]`**: reads `state.json`, `tasks.json`, and `handoff.md` from disk and resumes from the exact stopping point.
 - **`/status`**: reads `state.json` & `tasks.json` (read-only) and prints task progress, gate status, and the recommended next command.
+
+### F. Web, Market, Social & Knowledge Research — `/research <topic>`
+```text
+research-lead (probes available connectors + selects playbook: job-market | product-trend | social-content | deep-learning | news-brief)
+  -> [GATE: Shows planned websites/sources & asks user to add/remove sources]
+  -> 2-4 parallel web-collector subagents (auto fallback: Apify/Firecrawl MCP -> Scrapling/Crawl4AI/Agent-Reach -> built-in websearch/webfetch/browser)
+  -> research-auditor (deduplicates, tags Tier A/B/C credibility, separates Fact vs Opinion, counts exact samples)
+  -> research-lead synthesizes final report (.workspace/research/<run-id>/report.md)
+```
+- **Zero-key friendly**: Works out of the box with OpenCode's built-in `websearch`, `webfetch`, and `browser`; automatically upgrades when optional MCPs (`Firecrawl`, `Apify`, `Scrapling`, `Crawl4AI`) or `Agent-Reach` CLI are installed.
+- **Customizable sources**: Edit `~/.config/opencode/skills/research-workflow/sources.md` to add/remove your default websites, or add one-off sites at the pre-flight confirmation gate.
