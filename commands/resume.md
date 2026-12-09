@@ -1,6 +1,6 @@
 ---
 description: Resume an interrupted or handed-off delivery run from file state in any fresh session or model
-agent: leader
+agent: tech-lead
 ---
 
 Resume the active delivery run from disk state.

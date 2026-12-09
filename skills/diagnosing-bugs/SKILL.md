@@ -16,4 +16,4 @@ Inspired by Matt Pocock's `diagnosing-bugs` skill. Use during `/debug` or when a
 6. **Regression Test**: Keep the failing test from step 1 (now passing) in the test suite so the bug cannot silently return, then run the full relevant verification command.
 
 ## Escalation Rule
-- If the true root cause requires an API/DB contract change or architectural redesign, STOP and return `status: "BLOCKED"` to `leader` so the user can approve the design change first.
+- If the true root cause requires an API/DB contract change or architectural redesign, STOP and return `status: "BLOCKED"` to `tech-lead` so the user can approve the design change first.

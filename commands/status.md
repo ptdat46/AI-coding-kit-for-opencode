@@ -1,6 +1,6 @@
 ---
 description: Show concise progress status of the active delivery run from state.json and tasks.json
-agent: leader
+agent: tech-lead
 ---
 
 Read `.workspace/runs/latest.json`, `state.json`, and `tasks.json` (without modifying any files) and display a concise status report:

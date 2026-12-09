@@ -1,6 +1,6 @@
 ---
 description: Save current run state and write handoff.md so work can safely resume in another session or model
-agent: leader
+agent: tech-lead
 ---
 
 Prepare a clean handoff for the active delivery run.

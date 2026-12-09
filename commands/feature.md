@@ -1,6 +1,6 @@
 ---
 description: Start a new feature delivery pipeline (Intake -> Research -> UI Design & Spec -> Approval Gate 1)
-agent: leader
+agent: tech-lead
 ---
 
 Start a new feature delivery run for:

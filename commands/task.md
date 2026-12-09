@@ -1,6 +1,6 @@
 ---
 description: Execute one task (or the next pending task) through Dev -> Tester -> Code Reviewer with bounded retries
-agent: leader
+agent: tech-lead
 ---
 
 Execute task `$1` (if omitted, select the next `PENDING` task in `tasks.json` whose `depends_on` tasks are all `DONE`).

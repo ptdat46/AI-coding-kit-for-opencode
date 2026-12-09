@@ -7,7 +7,7 @@ Core engineering, security, UI, and language rules live in `~/.config/opencode/r
 - Keep code identifiers, file paths, commands, and standard JSON worker output keys in English.
 
 ## Team Roster
-- `leader` (primary): Orchestrates pipeline state in `.workspace/runs/<run-id>/`, enforces Approval Gates, never edits source code.
+- `tech-lead` (primary): Orchestrates software delivery pipeline state in `.workspace/runs/<run-id>/`, enforces Approval Gates, never edits source code.
 - `explorer` (subagent): Read-only codebase mapper (`research.md`).
 - `architect` (subagent): Authors `spec.md` (+ ADRs) and decomposes `plan.md`, `tasks.json`, `briefs/T-xx.md`.
 - `ui-designer` (subagent): Owns `DESIGN.md` and feature `ui-spec.md`.

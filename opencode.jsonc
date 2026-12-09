@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "default_agent": "leader",
+  "default_agent": "tech-lead",
 
   // Always-loaded, ultra-lean global engineering rules (~20 lines each).
   // Deep workflows & checklists live in ~/.config/opencode/skills/ (loaded on-demand).
@@ -27,8 +27,8 @@
   // Optional per-agent model overrides.
   // Leave commented to let every agent inherit the active session model.
   // Uncomment any role to pin a specific provider/model[#variant].
-  "agents": {
-    // "leader": { "model": "anthropic/claude-sonnet-5-5" },
+  "agent": {
+    // "tech-lead": { "model": "anthropic/claude-sonnet-5-5" },
     // "explorer": { "model": "anthropic/claude-sonnet-5-5" },
     // "architect": { "model": "anthropic/claude-opus-5-5#high" },
     // "ui-designer": { "model": "anthropic/claude-sonnet-5-5" },

@@ -24,7 +24,7 @@ Inspired by the disciplined engineering workflows of `mattpocock/skills`, `affaa
 
 | Agent | Mode | Responsibility |
 | --- | --- | --- |
-| `leader` | `primary` | Pipeline controller, manages `.workspace/runs/<run-id>/state.json`, dispatches subagents, enforces 3 Approval Gates and max-2 retries. Never edits source code. |
+| `tech-lead` | `primary` | Software delivery controller (entry point for coding web/app/software), manages `.workspace/runs/<run-id>/state.json`, dispatches subagents, enforces 3 Approval Gates and max-2 retries. Never edits source code. |
 | `explorer` | `subagent` | Read-only codebase mapper (`research.md`), discovers stack, patterns, and real test/lint/typecheck commands. |
 | `architect` | `subagent` | Authors `spec.md` (+ ADRs) in SPEC mode and decomposes into `plan.md`, `tasks.json`, and `briefs/T-xx.md` in PLAN mode. |
 | `ui-designer` | `subagent` | Maintains root `DESIGN.md` (9-section Stitch / `awesome-design-md` standard) + Shared App Shell contract + feature `ui-spec.md`. |

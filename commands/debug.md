@@ -1,6 +1,6 @@
 ---
 description: Investigate and fix a bug via Explorer -> scoped Dev -> Tester -> Code Reviewer with regression test
-agent: leader
+agent: tech-lead
 ---
 
 Investigate and fix the following issue:

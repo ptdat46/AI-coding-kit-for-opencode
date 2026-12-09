@@ -1,6 +1,6 @@
 ---
 description: Decompose the approved spec into plan.md, tasks.json, and self-contained task briefs (Approval Gate 2)
-agent: leader
+agent: tech-lead
 ---
 
 Create the implementation plan for the active delivery run.
