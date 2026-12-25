@@ -1,6 +1,6 @@
 ---
-description: Start a new feature delivery pipeline (Intake -> Research -> UI Design & Spec -> Approval Gate 1)
-agent: tech-lead
+description: Start a contract-first feature delivery run in manual or autonomous mode (PM intake -> Gate 1)
+agent: product-manager
 ---
 
 Start a new feature delivery run for:
@@ -8,11 +8,13 @@ Start a new feature delivery run for:
 $ARGUMENTS
 
 Follow the pipeline strictly:
-1. Check if root `AGENTS.md` (with Product Purpose & Tech Stack) exists. If missing, either suggest running `/init-project` first or run a brief project-purpose Q&A (`grill-before-spec`) before designing or coding so architecture and UI decisions align with the project's real goal.
-2. Create `.workspace/runs/<YYYY-MM-DD-slug>/`, update `.workspace/runs/latest.json`, write `intake.md` and initial `state.json`.
-3. Load `grill-before-spec`: if critical business purpose, user flow, or technical requirements are ambiguous, ask concise closed-ended questions with recommended defaults (in the configured working language) before proceeding.
-4. Dispatch `explorer` to inspect the codebase and write `research.md`.
-5. If the feature touches UI and `DESIGN.md` exists (or needs updates), dispatch `ui-designer` to write `ui-spec.md` (and propose any `DESIGN.md` updates).
-6. Dispatch `architect` in SPEC mode to write `spec.md` (and an ADR in `docs/adr/` if a major architectural trade-off is introduced).
-7. Update `state.json` to `phase: "SPEC", status: "WAITING_APPROVAL"`.
-8. **STOP at Approval Gate 1.** Present a concise summary of `spec.md` (and `ui-spec.md` if created) with any open questions in the configured working language, and wait for explicit user approval before running `/plan`.
+1. Parse an explicit `mode` (`manual` or `autonomous`) from the request; default to `manual` when absent. Persist it in `state.json`, `intake.md`, and `workflow-plan.json`. Never invent a permission or override `allowed_paths`.
+2. Check root `AGENTS.md`. If missing, suggest `/init-project` or run `grill-before-spec` before design or coding.
+3. Create `.workspace/runs/<YYYY-MM-DD-slug>/`, update `.workspace/runs/latest.json`, and write `intake.md` plus initial `state.json` with phase, approvals, autonomy policy, retry policy, active work items, and audit events.
+4. Load `grill-before-spec` for ambiguous purpose, user flow, constraints, or risk. In either mode, stop with `NEEDS_INFO` and closed-ended questions when a policy decision is required.
+5. Select only the named roles required by the feature and record role, owner, dependencies, `input_artifacts`, `output_artifacts`, `allowed_paths`, `verification_cmd`, risk, and resource locks in `team-selection.json`/`workflow-plan.json`.
+6. Dispatch `business-analyst`, `solution-architect`, and `ui-designer` only through validated artifact paths when their dependencies are `DONE`; independent work may be parallel only when write paths and resource locks are disjoint. Tech Lead is a technical authority/gate, not the workflow orchestrator.
+7. Every handoff is a versioned contract (`contract_version`, producer, consumers, status, artifacts, verification, risks, questions, blocking_issues). Reject missing, stale, malformed, or conflicting contracts and append an audit event.
+8. Write `state.json` transitions and audit events for intake, dispatch, contract validation, phase changes, blockers, approvals, retries, and stops. Preserve Gate 1/2/3; Gate 3 is never production approval.
+9. In `autonomous`, continue only while contracts, dependencies, gates, and policy are satisfied; stop at `READY_FOR_REVIEW`, `BLOCKED`, or `NEEDS_INFO`. In `manual`, the user may select a phase/role, but cannot bypass contracts, security, verification, gates, or path restrictions.
+10. Update `state.json` to `phase: "ANALYSIS"` or `"ARCHITECTURE"`, status `WAITING_APPROVAL`, then stop at Approval Gate 1. Present a concise summary and wait for explicit user approval before `/plan`.

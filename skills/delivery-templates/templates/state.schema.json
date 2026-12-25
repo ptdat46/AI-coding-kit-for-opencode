@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-coding-kit-for-opencode.dev/schemas/delivery-state-1.0.json",
+  "title": "Delivery Run State",
+  "description": "Artifact-first state for autonomous or manual contract-based delivery orchestration.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "feature_title",
+    "branch",
+    "mode",
+    "phase",
+    "status",
+    "active_work_items",
+    "approvals",
+    "retry_policy",
+    "task_retries",
+    "blockers",
+    "autonomy_policy",
+    "audit_events",
+    "updated_at"
+  ],
+  "properties": {
+    "run_id": { "type": "string", "minLength": 1 },
+    "feature_title": { "type": "string", "minLength": 1 },
+    "branch": { "type": "string", "minLength": 1 },
+    "mode": { "type": "string", "enum": ["autonomous", "manual"] },
+    "phase": {
+      "type": "string",
+      "enum": [
+        "INTAKE", "RESEARCH", "ANALYSIS", "ARCHITECTURE", "PLAN",
+        "IMPLEMENTATION", "INTEGRATION", "QA", "REVIEW", "FINAL_VERIFICATION",
+        "READY_FOR_REVIEW", "BLOCKED", "NEEDS_INFO", "FAILED"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["IN_PROGRESS", "WAITING_APPROVAL", "BLOCKED", "NEEDS_INFO", "FAILED", "READY_FOR_REVIEW", "DONE"]
+    },
+    "active_work_items": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/work_item" },
+      "uniqueItems": true
+    },
+    "approvals": { "$ref": "#/$defs/approvals" },
+    "retry_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_retries_per_task"],
+      "properties": {
+        "max_retries_per_task": { "type": "integer", "const": 2 }
+      }
+    },
+    "task_retries": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 2 }
+    },
+    "blockers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/blocker" }
+    },
+    "autonomy_policy": { "$ref": "#/$defs/autonomy_policy" },
+    "audit_events": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/audit_event" }
+    },
+    "current_task_id": { "type": ["string", "null"] },
+    "last_event": { "type": "string" },
+    "updated_at": { "type": "string", "format": "date-time" }
+  },
+  "$defs": {
+    "work_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "role", "depends_on", "input_artifacts", "allowed_paths", "verification_cmd"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "status": { "type": "string", "enum": ["PENDING", "IN_PROGRESS", "DONE", "BLOCKED", "FAILED", "NEEDS_INFO"] },
+        "role": { "type": "string", "minLength": 1 },
+        "depends_on": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+        "input_artifacts": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+        "allowed_paths": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+        "verification_cmd": { "type": "string", "minLength": 1 },
+        "parallel_group": { "type": ["string", "null"] },
+        "retry_count": { "type": "integer", "minimum": 0, "maximum": 2 }
+      }
+    },
+    "approvals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gate_1", "gate_2", "gate_3"],
+      "properties": {
+        "gate_1": { "$ref": "#/$defs/approval" },
+        "gate_2": { "$ref": "#/$defs/approval" },
+        "gate_3": { "$ref": "#/$defs/approval" }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "approved_by": { "type": "string" },
+        "approved_at": { "type": "string", "format": "date-time" },
+        "evidence": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "blocker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "message", "status"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "enum": ["NEEDS_INFO", "CONTRACT_MISMATCH", "VERIFICATION_FAILED", "REVIEW_BLOCKING", "SCOPE_CHANGE", "POLICY"] },
+        "message": { "type": "string", "minLength": 1 },
+        "status": { "type": "string", "enum": ["OPEN", "RESOLVED"] },
+        "work_item_id": { "type": "string" },
+        "evidence": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "autonomy_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "stop_on", "allow_staging_deploy", "allow_production_merge", "allow_production_deploy"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["autonomous", "manual"] },
+        "stop_on": { "type": "array", "items": { "type": "string", "enum": ["AMBIGUITY", "POLICY_RISK", "CONTRACT_CONFLICT", "RETRY_EXCEEDED", "BLOCKER"] }, "uniqueItems": true },
+        "allow_staging_deploy": { "type": "boolean" },
+        "allow_production_merge": { "type": "boolean", "const": false },
+        "allow_production_deploy": { "type": "boolean", "const": false }
+      }
+    },
+    "audit_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "event_type", "actor", "timestamp", "details"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "event_type": { "type": "string", "enum": ["RUN_STARTED", "PHASE_CHANGED", "TASK_STATUS_CHANGED", "DISPATCHED", "CONTRACT_VALIDATED", "APPROVAL_RECORDED", "RETRY_STARTED", "BLOCKER_OPENED", "BLOCKER_RESOLVED", "SCOPE_CHANGE_REQUESTED", "ESCALATED", "RUN_STOPPED"] },
+        "actor": { "type": "string", "minLength": 1 },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "work_item_id": { "type": "string" },
+        "details": { "type": "object" }
+      }
+    }
+  }
+}

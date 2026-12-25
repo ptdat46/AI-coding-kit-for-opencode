@@ -1,0 +1,34 @@
+{
+  "contract_version": "1.0",
+  "run_id": "fixture-run",
+  "work_item_id": "WI-BA-01",
+  "producer": "business-analyst",
+  "consumers": [
+    "solution-architect",
+    "qa-engineer"
+  ],
+  "status": "DONE",
+  "artifacts": [
+    {
+      "path": "artifacts/requirements.md",
+      "type": "requirements",
+      "required": true,
+      "sha256": "da75aa86ede488453d070ba2530b11a6661f2d8cf5c35ee3813f9fcd38a434f8"
+    }
+  ],
+  "input_contracts": [],
+  "verification": {
+    "ran": true,
+    "commands": [
+      {
+        "cmd": "fixture-check",
+        "exit_code": 0,
+        "excerpt": "ok"
+      }
+    ]
+  },
+  "risks": [],
+  "questions": [],
+  "blocking_issues": [],
+  "produced_at": "2026-12-24T10:00:00Z"
+}

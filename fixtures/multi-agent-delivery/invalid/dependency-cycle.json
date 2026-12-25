@@ -1,0 +1,51 @@
+{
+  "run_id": "fixture-run",
+  "tasks": [
+    {
+      "id": "T-01",
+      "role": "backend-dev",
+      "owner": "backend-dev",
+      "title": "T-01",
+      "status": "PENDING",
+      "depends_on": [
+        "T-02"
+      ],
+      "input_artifacts": [],
+      "output_artifacts": [
+        "artifacts/T-01.md"
+      ],
+      "parallel_group": null,
+      "allowed_paths": [
+        "artifacts/T-01.md"
+      ],
+      "verification_cmd": "node --check scripts/validate-delivery-contracts.mjs",
+      "risk_level": "low",
+      "retry_count": 0,
+      "max_retries": 2,
+      "brief_path": "briefs/T-01.md"
+    },
+    {
+      "id": "T-02",
+      "role": "backend-dev",
+      "owner": "backend-dev",
+      "title": "T-02",
+      "status": "PENDING",
+      "depends_on": [
+        "T-01"
+      ],
+      "input_artifacts": [],
+      "output_artifacts": [
+        "artifacts/T-02.md"
+      ],
+      "parallel_group": null,
+      "allowed_paths": [
+        "artifacts/T-02.md"
+      ],
+      "verification_cmd": "node --check scripts/validate-delivery-contracts.mjs",
+      "risk_level": "low",
+      "retry_count": 0,
+      "max_retries": 2,
+      "brief_path": "briefs/T-02.md"
+    }
+  ]
+}

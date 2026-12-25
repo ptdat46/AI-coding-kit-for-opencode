@@ -1,0 +1,6 @@
+{
+  "contract_version": "1.0", "run_id": "fixture-run", "work_item_id": "WI-QA-02", "producer": "qa-engineer",
+  "consumers": ["product-manager"], "status": "BLOCKED", "artifacts": [], "input_contracts": ["contracts/valid-contract.json"],
+  "verification": {"ran":true,"commands":[{"cmd":"fixture-check","exit_code":1,"excerpt":"blocked by missing environment"}]},
+  "risks": ["staging unavailable"], "questions": [], "blocking_issues": ["staging unavailable"], "produced_at": "2026-12-24T10:01:00Z"
+}

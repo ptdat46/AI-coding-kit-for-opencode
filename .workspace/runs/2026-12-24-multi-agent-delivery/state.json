@@ -1,0 +1,277 @@
+{
+  "run_id": "2026-12-24-multi-agent-delivery",
+  "feature_title": "Multi-agent delivery team with contract-based orchestration",
+  "branch": "feature/upgrade",
+  "mode": "manual",
+  "phase": "FINAL_VERIFICATION",
+  "status": "DONE",
+  "active_work_items": [],
+  "approvals": {
+    "gate_1": {
+      "status": "APPROVED",
+      "approved_by": "user",
+      "approved_at": "2026-12-24T00:00:00Z",
+      "evidence": [
+        "spec.md"
+      ]
+    },
+    "gate_2": {
+      "status": "APPROVED",
+      "approved_by": "user",
+      "approved_at": "2026-12-24T00:00:00Z",
+      "evidence": [
+        "plan.md",
+        "tasks.json"
+      ]
+    },
+    "gate_3": {
+      "status": "APPROVED",
+      "approved_by": "user",
+      "approved_at": "2026-12-25T00:00:00Z",
+      "evidence": [
+        ".workspace/runs/2026-12-24-multi-agent-delivery/reports/integration-report.md",
+        ".workspace/runs/2026-12-24-multi-agent-delivery/reports/T-12-test-report.md",
+        ".workspace/runs/2026-12-24-multi-agent-delivery/reports/T-12-review.md"
+      ]
+    }
+  },
+  "retry_policy": {
+    "max_retries_per_task": 2
+  },
+  "task_retries": {
+    "T-01": 2,
+    "T-02": 1,
+    "T-03": 1,
+    "T-04": 1,
+    "T-05": 1,
+    "T-06": 1,
+    "T-07": 0,
+    "T-08": 0,
+    "T-09": 2,
+    "T-10": 2,
+    "T-11": 1,
+    "T-12": 0,
+    "T-13": 1
+  },
+  "blockers": [
+    {
+      "id": "B-T09-01",
+      "type": "SCOPE_CHANGE",
+      "message": "T-09 exhausted retry 2/2 because focused manual/autonomous parity probes lacked explicit literal evidence; user approved corrective T-13.",
+      "status": "RESOLVED",
+      "work_item_id": "T-09",
+      "evidence": [
+        ".workspace/runs/2026-12-24-multi-agent-delivery/reports/T-09-test-report.md",
+        ".workspace/runs/2026-12-24-multi-agent-delivery/reports/T-13-test-report.md",
+        ".workspace/runs/2026-12-24-multi-agent-delivery/reports/T-13-review.md"
+      ]
+    }
+  ],
+  "autonomy_policy": {
+    "mode": "manual",
+    "stop_on": [
+      "AMBIGUITY",
+      "POLICY_RISK",
+      "CONTRACT_CONFLICT",
+      "RETRY_EXCEEDED",
+      "BLOCKER"
+    ],
+    "allow_staging_deploy": false,
+    "allow_production_merge": false,
+    "allow_production_deploy": false
+  },
+  "audit_events": [
+    {
+      "id": "E-01",
+      "event_type": "RUN_STARTED",
+      "actor": "product-manager",
+      "timestamp": "2026-12-24T00:00:00Z",
+      "details": {
+        "run_id": "2026-12-24-multi-agent-delivery",
+        "mode": "manual"
+      }
+    },
+    {
+      "id": "E-02",
+      "event_type": "APPROVAL_RECORDED",
+      "actor": "user",
+      "timestamp": "2026-12-24T00:00:00Z",
+      "details": {
+        "gate": "gate_1",
+        "status": "APPROVED",
+        "artifact": "spec.md"
+      }
+    },
+    {
+      "id": "E-03",
+      "event_type": "APPROVAL_RECORDED",
+      "actor": "user",
+      "timestamp": "2026-12-24T00:00:00Z",
+      "details": {
+        "gate": "gate_2",
+        "status": "APPROVED",
+        "artifacts": [
+          "plan.md",
+          "tasks.json"
+        ]
+      }
+    },
+    {
+      "id": "E-04",
+      "event_type": "BLOCKER_OPENED",
+      "actor": "qa-engineer",
+      "timestamp": "2026-12-24T00:00:00Z",
+      "work_item_id": "T-09",
+      "details": {
+        "retry_count": 2,
+        "max_retries": 2,
+        "reason": "manual/autonomous parity evidence missing"
+      }
+    },
+    {
+      "id": "E-05",
+      "event_type": "SCOPE_CHANGE_REQUESTED",
+      "actor": "solution-architect",
+      "timestamp": "2026-12-24T00:00:00Z",
+      "work_item_id": "T-13",
+      "details": {
+        "corrective_task_id": "T-13",
+        "allowed_paths": [
+          "skills/delivery-workflow/SKILL.md",
+          "skills/delivery-templates/SKILL.md",
+          "AGENTS.md",
+          "rules/core-discipline.md"
+        ]
+      }
+    },
+    {
+      "id": "E-06",
+      "event_type": "APPROVAL_RECORDED",
+      "actor": "user",
+      "timestamp": "2026-12-24T00:00:00Z",
+      "work_item_id": "T-13",
+      "details": {
+        "scope_change": true,
+        "status": "APPROVED",
+        "corrective_task_id": "T-13"
+      }
+    },
+    {
+      "id": "E-07",
+      "event_type": "TASK_STATUS_CHANGED",
+      "actor": "tech-lead",
+      "timestamp": "2026-12-24T00:00:00Z",
+      "work_item_id": "T-13",
+      "details": {
+        "status": "DONE",
+        "tester": "PASS",
+        "reviewer": "APPROVE"
+      }
+    },
+    {
+      "id": "E-08",
+      "event_type": "BLOCKER_RESOLVED",
+      "actor": "product-manager",
+      "timestamp": "2026-12-24T00:00:00Z",
+      "work_item_id": "T-09",
+      "details": {
+        "blocker_id": "B-T09-01",
+        "resolved_by": "T-13",
+        "corrective_status": "DONE"
+      }
+    },
+    {
+      "id": "E-09",
+      "event_type": "TASK_STATUS_CHANGED",
+      "actor": "tech-lead",
+      "timestamp": "2026-12-24T00:00:00Z",
+      "work_item_id": "T-11",
+      "details": {
+        "status": "DONE",
+        "tester": "PASS",
+        "reviewer": "APPROVE"
+      }
+    },
+    {
+      "id": "E-10",
+      "event_type": "TASK_STATUS_CHANGED",
+      "actor": "tech-lead",
+      "timestamp": "2026-12-24T00:00:00Z",
+      "work_item_id": "T-10",
+      "details": {
+        "status": "DONE",
+        "tester": "PASS",
+        "reviewer": "APPROVE",
+        "retry_count": 2
+      }
+    },
+    {
+      "id": "E-11",
+      "event_type": "DISPATCHED",
+      "actor": "product-manager",
+      "timestamp": "2026-12-25T00:00:00Z",
+      "work_item_id": "T-12",
+      "details": {
+        "owner": "backend-dev",
+        "role": "tech-lead",
+        "phase": "INTEGRATION"
+      }
+    },
+    {
+      "id": "E-12",
+      "event_type": "TASK_STATUS_CHANGED",
+      "actor": "tech-lead",
+      "timestamp": "2026-12-25T00:00:00Z",
+      "work_item_id": "T-12",
+      "details": {
+        "status": "DONE",
+        "tester": "PASS",
+        "reviewer": "APPROVE",
+        "evidence": [
+          ".workspace/runs/2026-12-24-multi-agent-delivery/reports/integration-report.md",
+          ".workspace/runs/2026-12-24-multi-agent-delivery/reports/T-12-test-report.md",
+          ".workspace/runs/2026-12-24-multi-agent-delivery/reports/T-12-review.md"
+        ]
+      }
+    },
+    {
+      "id": "E-13",
+      "event_type": "PHASE_CHANGED",
+      "actor": "product-manager",
+      "timestamp": "2026-12-25T00:00:00Z",
+      "details": {
+        "from": "INTEGRATION",
+        "to": "FINAL_VERIFICATION",
+        "status": "WAITING_APPROVAL",
+        "gate_3": "PENDING",
+        "note": "All tasks DONE; awaiting human Gate 3 approval for final diff/PR. No commit, merge, or push performed."
+      }
+    },
+    {
+      "id": "E-14",
+      "event_type": "APPROVAL_RECORDED",
+      "actor": "user",
+      "timestamp": "2026-12-25T00:00:00Z",
+      "details": {
+        "gate": "gate_3",
+        "status": "APPROVED",
+        "action": "overwrite origin/main with MVP snapshot"
+      }
+    },
+    {
+      "id": "E-15",
+      "event_type": "PHASE_CHANGED",
+      "actor": "product-manager",
+      "timestamp": "2026-12-25T00:00:00Z",
+      "details": {
+        "from": "FINAL_VERIFICATION",
+        "to": "FINAL_VERIFICATION",
+        "status": "DONE",
+        "note": "Gate 3 approved; ready to commit and force-with-lease push MVP snapshot to origin/main."
+      }
+    }
+  ],
+  "current_task_id": null,
+  "last_event": "Gate 3 APPROVED by user; MVP snapshot ready for commit and force-with-lease push to origin/main.",
+  "updated_at": "2026-12-25T00:00:00Z"
+}

@@ -112,7 +112,7 @@ Options:
   --skip-mcp             Skip interactive scraper/MCP setup prompts
   --force-config         Overwrite existing opencode.jsonc (backup is always created first)
   --dry-run              Preview actions without modifying any files
-  --uninstall            Remove kit agents, commands, rules, and skills from OpenCode config
+  --uninstall            Remove kit agents, commands, rules, skills, and templates from OpenCode config
   --target <dir>         Install into a custom directory (default: ~/.config/opencode)
   -h, --help             Show this help message
 `);

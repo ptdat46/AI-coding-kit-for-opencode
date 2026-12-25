@@ -1,6 +1,7 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "default_agent": "tech-lead",
+  // PM is the workflow entry point; Tech Lead remains technical authority.
+  "default_agent": "product-manager",
 
   // Always-loaded, ultra-lean global engineering rules (~20 lines each).
   // Deep workflows & checklists live in ~/.config/opencode/skills/ (loaded on-demand).
@@ -29,6 +30,11 @@
   // Uncomment any role to pin a specific provider/model[#variant].
   "agent": {
     // Software Delivery Team
+    // "product-manager": { "model": "anthropic/claude-sonnet-5-5" },
+    // "business-analyst": { "model": "anthropic/claude-sonnet-5-5" },
+    // "solution-architect": { "model": "anthropic/claude-opus-5-5#high" },
+    // "devops-engineer": { "model": "anthropic/claude-sonnet-5-5" },
+    // "qa-engineer": { "model": "anthropic/claude-sonnet-5-5" },
     // "tech-lead": { "model": "anthropic/claude-sonnet-5-5" },
     // "explorer": { "model": "anthropic/claude-sonnet-5-5" },
     // "architect": { "model": "anthropic/claude-opus-5-5#high" },

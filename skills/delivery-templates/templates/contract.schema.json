@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-coding-kit-for-opencode.dev/schemas/artifact-contract-1.0.json",
+  "title": "Versioned Artifact Contract",
+  "description": "Versioned handoff manifest for delivery artifacts. Consumers must validate status, artifacts, verification, risks, questions, and blocking issues before use.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "run_id",
+    "work_item_id",
+    "producer",
+    "consumers",
+    "artifacts",
+    "status",
+    "verification",
+    "risks",
+    "questions",
+    "blocking_issues",
+    "produced_at"
+  ],
+  "properties": {
+    "contract_version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "Contract format version; incompatible changes require a new version."
+    },
+    "run_id": { "type": "string", "minLength": 1 },
+    "work_item_id": { "type": "string", "minLength": 1 },
+    "producer": { "type": "string", "minLength": 1 },
+    "consumers": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "status": {
+      "type": "string",
+      "enum": ["PENDING", "IN_PROGRESS", "DONE", "BLOCKED", "FAILED", "NEEDS_INFO", "READY_FOR_REVIEW"]
+    },
+    "artifacts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/artifact" }
+    },
+    "input_contracts": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "verification": { "$ref": "#/$defs/verification" },
+    "risks": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "questions": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "blocking_issues": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "produced_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "type", "required", "sha256"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "minLength": 1 },
+        "required": { "type": "boolean" },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ran", "commands"],
+      "properties": {
+        "ran": { "type": "boolean" },
+        "commands": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/verification_command" }
+        }
+      }
+    },
+    "verification_command": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cmd", "exit_code"],
+      "properties": {
+        "cmd": { "type": "string", "minLength": 1 },
+        "exit_code": { "type": "integer", "minimum": 0 },
+        "excerpt": { "type": "string" }
+      }
+    }
+  }
+}

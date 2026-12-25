@@ -8,13 +8,17 @@ Core engineering, security, UI, and language rules live in `~/.config/opencode/r
 
 ## Team Roster
 ### Software Delivery Team
-- `tech-lead` (primary): Orchestrates software delivery pipeline state in `.workspace/runs/<run-id>/`, enforces Approval Gates, never edits source code.
-- `explorer` (subagent): Read-only codebase mapper (`research.md`).
-- `architect` (subagent): Authors `spec.md` (+ ADRs) and decomposes `plan.md`, `tasks.json`, `briefs/T-xx.md`.
-- `ui-designer` (subagent): Owns `DESIGN.md` and feature `ui-spec.md`.
-- `backend-dev` / `frontend-dev` (subagents): Implement 1 scoped task at a time from `briefs/T-xx.md`.
-- `tester` (subagent): Independent verification runner with real command + exit-code evidence.
-- `code-reviewer` (subagent): Fresh-context read-only quality gate.
+- `product-manager` (primary): Entry point and workflow orchestrator; owns intake, risk classification, team selection, contract validation, DAG dispatch, state/audit events, retries, and human gates. Never implements application code or production merge/deploy.
+- `business-analyst` (subagent): Produces user stories, business rules, use cases, edge cases, and acceptance criteria from PM intake.
+- `solution-architect` (subagent; `architect` migration alias): Defines architecture boundaries, API/data contracts, data model, ADRs, and implementation decomposition.
+- `tech-lead` (technical authority): Governs technical decisions, integration/coding standards, conflict resolution, security/integration quality gates, and final technical checks; does not replace PM orchestration.
+- `ui-designer` (subagent): Owns `DESIGN.md`/`ui-spec.md`, user flows, component states, accessibility, responsive behavior, and design tokens; does not edit application source code.
+- `backend-dev` / `frontend-dev` (subagents): Implement one scoped task at a time from `briefs/T-xx.md`, using approved contracts and only assigned `allowed_paths`.
+- `devops-engineer` (subagent): Owns CI/CD, build/environment contracts, staging readiness, observability, rollback and release artifacts; never autonomous production deploy.
+- `qa-engineer` (subagent; `tester` migration alias): Independently designs and executes tests, regression/E2E checks, and records real exit-code evidence; does not edit application source.
+- `code-reviewer` (subagent): Fresh-context scope, security, engineering, UI consistency, and verification-evidence gate; does not edit source code.
+
+All delivery roles are contract-first in both `manual` and `autonomous` modes: read and validate the same `input_artifacts` and dependencies, honor the same `allowed_paths`, write the same versioned output contract and artifacts, run the same `verification_cmd`, record the same verification evidence with real exit codes, and return the standard worker JSON. This parity means both modes use the same input_artifacts, same output contract, same verification_cmd, and same allowed_paths. Manual and autonomous therefore use the same verification and the same verification rules, including the same verification evidence or path constraints; neither mode may bypass coding/security checks, dependency validation, retry/escalation, or Gate 1/2/3 approval gates. Autonomous execution may orchestrate and stop at its documented states, but never merges or deploys production. PM may dispatch independent DAG workstreams in parallel only when paths/resource locks are safe; Tech Lead remains technical authority, not the workflow orchestrator.
 
 ### Web & Social Research Team
 - `research-lead` (primary): Orchestrates `/research` runs in `.workspace/research/<run-id>/`, probes available web/social connectors with free fallback, confirms planned target websites with the user before collecting, and synthesizes evidence-backed reports.

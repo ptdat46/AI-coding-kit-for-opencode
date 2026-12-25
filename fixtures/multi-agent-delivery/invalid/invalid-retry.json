@@ -1,0 +1,26 @@
+{
+  "run_id": "fixture-run",
+  "tasks": [
+    {
+      "id": "T-01",
+      "role": "backend-dev",
+      "owner": "backend-dev",
+      "title": "T-01",
+      "status": "PENDING",
+      "depends_on": [],
+      "input_artifacts": [],
+      "output_artifacts": [
+        "a.md"
+      ],
+      "parallel_group": null,
+      "allowed_paths": [
+        "a.md"
+      ],
+      "verification_cmd": "node --check scripts/validate-delivery-contracts.mjs",
+      "risk_level": "low",
+      "retry_count": 3,
+      "max_retries": 2,
+      "brief_path": "briefs/T-01.md"
+    }
+  ]
+}

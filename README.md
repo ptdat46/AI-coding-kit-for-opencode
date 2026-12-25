@@ -133,3 +133,37 @@ research-lead (probes available connectors + selects playbook: job-market | prod
 ```
 - **Zero-key friendly**: Works out of the box with OpenCode's built-in `websearch`, `webfetch`, and `browser`; automatically upgrades when optional MCPs (`Firecrawl`, `Apify`, `Scrapling`, `Crawl4AI`) or `Agent-Reach` CLI are installed.
 - **Customizable sources**: Edit `~/.config/opencode/skills/research-workflow/sources.md` to add/remove your default websites, or add one-off sites at the pre-flight confirmation gate.
+
+### G. PM-led delivery — manual and autonomous
+`product-manager` is the entry point for a new delivery run. It classifies risk, selects only the needed roles, creates a dependency DAG, and validates every handoff before dispatch. Start with `/feature` and choose a mode explicitly when needed:
+
+```text
+/feature mode=manual <description>
+/feature mode=autonomous <description>
+```
+
+Both modes are contract-first. Each work item declares `role`, `owner`, `depends_on`, `input_artifacts`, `output_artifacts`, `parallel_group`, `allowed_paths`, `verification_cmd`, `risk_level`, `retry_count`, and `max_retries`. Handoffs use versioned contract manifests (`contract_version: "1.0"`) containing producer/consumers, required artifacts, status, verification evidence, risks, questions, and blocking issues. A worker must refuse missing, stale, malformed, or conflicting inputs.
+
+### Role matrix
+
+| Role | Primary responsibility |
+| --- | --- |
+| `product-manager` | Intake, risk, team selection, DAG dispatch, contract validation, summary |
+| `business-analyst` | User stories, business rules, use cases, acceptance criteria |
+| `solution-architect` | Architecture, API/data boundaries, data model, ADRs, decomposition |
+| `tech-lead` | Technical authority, standards, conflict resolution, technical gates |
+| `ui-designer` | Flows, screen states, accessibility, responsive behavior, tokens |
+| `backend-dev` / `frontend-dev` | Scoped implementation and tests against approved contracts |
+| `devops-engineer` | CI/CD, environments, staging, health checks, observability, release readiness |
+| `qa-engineer` | Test strategy, execution, regression and real exit-code evidence |
+| `code-reviewer` | Fresh-context scope, security, engineering and UI review |
+
+Independent tasks with completed dependencies and disjoint `allowed_paths` may run in the same `parallel_group` (for example, QA test design, UI scaffolding, and DevOps CI preparation). Overlapping paths or resource locks run sequentially. The lifecycle is `INTAKE -> ANALYSIS -> ARCHITECTURE -> PLAN -> IMPLEMENTATION -> INTEGRATION -> QA -> REVIEW -> READY_FOR_REVIEW`.
+
+- **Manual**: invoke a role or phase yourself, but it still reads input artifacts, validates contracts/dependencies, stays within `allowed_paths`, records output contracts, and supplies verification evidence.
+- **Autonomous**: PM may advance between gates until `READY_FOR_REVIEW`, `BLOCKED`, or `NEEDS_INFO`; it never merges production or deploys production. Ambiguity, policy risk, contract conflicts, and retry exhaustion stop the run for the user.
+- **Approval gates**: Gate 1 approves requirements/architecture boundary; Gate 2 approves plan/DAG/tasks; Gate 3 approves the final diff/PR summary. Gate 3 is not production approval. Verification/review failures retry at most twice, then escalate with evidence and `handoff.md`.
+
+For a generic payment-like feature, use a neutral fixture such as “checkout authorization with an external payment provider” only as documentation input: require AuthN/AuthZ, input validation, idempotency, auditability, security/Tech Lead review, and rollback evidence. The workflow must not hardcode a provider, domain policy, credentials, production deploy, or merge path; secrets are referenced only by secret-manager name/path and never stored in artifacts, logs, or package files.
+
+The installer and npm package include the complete `agents/`, `commands/`, `rules/`, and `skills/` trees, including role contracts and delivery templates. Existing files are backed up before replacement; use `--dry-run` to preview and `--uninstall` to remove installed kit files. Optional connector credentials are opt-in, never bundled, and may be omitted for the free fallback.

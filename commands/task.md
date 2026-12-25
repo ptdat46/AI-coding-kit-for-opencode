@@ -1,6 +1,6 @@
 ---
-description: Execute one task (or the next pending task) through Dev -> Tester -> Code Reviewer with bounded retries
-agent: tech-lead
+description: Dispatch one contract-valid DAG task (or next dependency-ready task) with bounded retries
+agent: product-manager
 ---
 
 Execute task `$1` (if omitted, select the next `PENDING` task in `tasks.json` whose `depends_on` tasks are all `DONE`).
@@ -9,15 +9,12 @@ Additional instructions (if any):
 $2
 
 Follow the execution loop strictly:
-1. Read `.workspace/runs/latest.json`, `state.json`, and `tasks.json`. Confirm Gate 2 (`approvals.plan.approved`) is true.
-2. Mark the selected task `IN_PROGRESS` in `tasks.json` and update `state.json`.
-3. Dispatch the task's assigned owner (`backend-dev`, `frontend-dev`, or `ui-designer`) with `briefs/<task-id>.md`.
-   - If the developer returns `BLOCKED` or `NEEDS_INFO`, stop immediately, write `handoff.md`, and escalate to the user.
-4. Dispatch `tester` to run real verification commands and write `reports/test-<task-id>.md`.
-5. If `tester` passes, dispatch `code-reviewer` (fresh context) to audit the diff and write `reports/review-<task-id>.md`.
-6. If `tester` fails OR `code-reviewer` returns `CHANGES_REQUESTED`:
-   - Increment `task_retries[task_id]`.
-   - If `<= max_retries_per_task` (default `2`), append concise `## Fix Context` to `briefs/<task-id>.md` and repeat from step 3.
-   - If retries are exhausted, mark the task `BLOCKED`, write `handoff.md`, and escalate to the user.
-7. When both `tester` (`PASS`) and `code-reviewer` (`APPROVE`) succeed, mark the task `DONE`, update `state.json`, and report a concise summary to the user.
-8. If all tasks in `tasks.json` are `DONE`, run a final `tester` full-suite check + `code-reviewer` overall diff audit, then STOP at **Approval Gate 3** before any commit/PR.
+1. Read `.workspace/runs/latest.json`, `state.json`, `tasks.json`, the task brief, and its input contracts. Confirm Gate 2 (`approvals.gate_2` or equivalent plan approval) is true; otherwise stop. Respect `mode` and audit every decision.
+2. Before dispatch, require all dependencies `DONE`, fresh schema-valid input contracts, no blockers/retry violation, `allowed_paths`, `verification_cmd`, and safe resource/path locking. Do not dispatch malformed, stale, conflicting, or unauthorized work.
+3. Mark the task `IN_PROGRESS` in `tasks.json` and `state.json`; append a `TASK_STATUS_CHANGED`/dispatch audit event. Dispatch only the named `owner` role from the task contract with artifact paths and the brief, never raw chat history or extra permissions.
+4. Require the worker output contract: version, producer/consumers, status, artifacts, verification evidence, risks, questions, and blocking issues. On `BLOCKED`/`NEEDS_INFO` or contract mismatch, stop, record evidence, and write `handoff.md`.
+5. Run the task's real `verification_cmd` through `qa-engineer`/`tester`; then use `code-reviewer` for a fresh-context review when verification passes. Record exit codes and artifacts in audit state.
+6. On verification/review failure, increment `task_retries[task_id]`. If the count is `<= max_retries` (maximum `2`), append only the exact failure to `## Fix Context`, audit `RETRY_STARTED`, and repeat dispatch. Never bypass checks.
+7. After two retries, set task/run `BLOCKED`, create `handoff.md` with evidence and 2–3 options, append `ESCALATED`, and stop for the user. For scope change, update spec -> plan -> tasks, obtain confirmation, then resume.
+8. When worker, verification, and review contracts pass, mark task `DONE`, update state/audit, and dispatch newly dependency-ready tasks. Parallel dispatch is allowed only for disjoint paths/resources.
+9. Autonomous mode continues until `READY_FOR_REVIEW`, `BLOCKED`, or `NEEDS_INFO`; manual mode may stop after the selected task but still enforces all contracts, security, verification, retry, and approval gates. Gate 3 remains human-controlled and is not production merge/deploy approval.
