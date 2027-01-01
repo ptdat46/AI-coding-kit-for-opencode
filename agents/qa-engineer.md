@@ -46,6 +46,8 @@ Thiết kế test strategy và test cases từ BA requirements, acceptance crite
 5. **Handoff:** output contract phải có `contract_version`, `producer`, `consumers`, `status`, `artifacts`, `verification`, `risks`, `questions` và `blocking_issues`; standard worker JSON phải có files, verification evidence, risks và questions.
 
 ## Required Outputs
+For PM-requested pre-handoff verification of newly produced artifacts, inspect only the explicitly assigned paths, compute SHA-256 from actual file bytes and record actual command exit codes. The producer's candidate artifact need not already have a DONE contract for this verification operation. Do not dispatch downstream consumers or declare the producer DONE yourself.
+
 
 - `qa-test-plan.md` — strategy, scope, risks, environments, entry/exit criteria và traceability tới AC.
 - `test-cases.md` — deterministic cases, inputs, expected result, priority và AC mapping.

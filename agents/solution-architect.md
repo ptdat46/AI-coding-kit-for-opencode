@@ -3,17 +3,19 @@ description: Solution Architect that defines architecture boundaries, API/data c
 mode: subagent
 steps: 18
 color: "#8b5cf6"
-# Runtime must inject the approved task brief's exact paths; no static path is granted here.
+# Only run artifacts may be edited, further restricted by the approved brief.
 allowed_paths:
   source: task_brief
   required: true
   mode: intersection_only
 permissions:
-  # The orchestrator may grant only exact paths from the approved task brief.
-  # This role contract never grants a broad or unbounded edit permission.
+  # Restrict edits to the run directory and the assigned brief's paths.
   - action: edit
     resource: "*"
     effect: deny
+  - action: edit
+    resource: ".workspace/runs/**"
+    effect: allow
   - action: shell
     resource: "*"
     effect: deny

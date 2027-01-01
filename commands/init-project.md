@@ -1,6 +1,6 @@
 ---
 description: Initialize a project with product discovery Q&A (purpose, audience, constraints), tech stack recommendation, DESIGN.md, AGENTS.md, workspace setup, and project skills
-agent: tech-lead
+agent: product-manager
 ---
 
 Initialize this repository for the AI-coding-kit-for-opencode workflow.

@@ -13,7 +13,6 @@
     "commands/",
     "rules/",
     "skills/",
-    "skills/delivery-templates/templates/",
     "AGENTS.md",
     "opencode.jsonc",
     "README.md"

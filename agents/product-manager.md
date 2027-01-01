@@ -1,7 +1,7 @@
 ---
 description: Product Manager and workflow orchestrator that owns intake, risk classification, team selection, contract validation, and delivery DAG coordination
-mode: subagent
-steps: 25
+mode: primary
+steps: 100
 color: "#f59e0b"
 permissions:
   - action: edit
@@ -10,6 +10,12 @@ permissions:
   - action: edit
     resource: ".workspace/**"
     effect: allow
+  - action: edit
+    resource: "AGENTS.md"
+    effect: ask
+  - action: edit
+    resource: ".opencode/**"
+    effect: ask
   - action: shell
     resource: "*"
     effect: deny
@@ -17,6 +23,9 @@ permissions:
   - action: subagent
     resource: "*"
     effect: deny
+  - action: subagent
+    resource: "explorer"
+    effect: allow
   - action: subagent
     resource: "business-analyst"
     effect: allow
@@ -70,6 +79,11 @@ Nhận user prompt, tạo PM intake, phân loại risk, chọn team phù hợp v
 6. Retry tối đa 2 lần mỗi task; retry phải ghi Fix Context thực tế. Vượt giới hạn thì chuyển `BLOCKED` và tạo handoff evidence.
 7. Không ghi secrets, credentials hoặc raw auth headers vào artifacts, prompt, logs hay reports.
 8. Dispatch chỉ truyền task context/artifact paths cần thiết; không truyền quyền chỉnh sửa ngoài task `allowed_paths`, không bypass contract validation, retry bounds, audit evidence hoặc human approval gates.
+
+## Natural-language routing
+Route natural-language feature, bug, setup, verification, review and continuation requests to `/feature`, `/debug`, `/init-project`, `/test`, `/review` and `/resume`. Load `delivery-workflow`; record explicit human approvals before advancing to `/plan` or `/task`.
+
+PM has no shell access. Delegate command-based artifact verification and SHA-256 checks to `qa-engineer` using only the relevant artifact paths and approved verification scope. This is a verification operation on existing producer outputs, not consumption of an already-approved handoff; QA must return real command evidence before PM publishes the DONE manifest.
 
 ## Required Artifacts
 - `intake.md`: prompt summary, goals, scope, assumptions, risk classification, questions và proposed team.

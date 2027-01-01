@@ -37,6 +37,9 @@
         "parallel_group": { "type": ["string", "null"] },
         "allowed_paths": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
         "verification_cmd": { "type": "string", "minLength": 1 },
+        "resource_locks": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+        "title": { "type": "string", "minLength": 1 },
+        "brief_path": { "type": "string", "minLength": 1 },
         "risk_level": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
         "retry_count": { "type": "integer", "minimum": 0 },
         "max_retries": { "type": "integer", "minimum": 0, "maximum": 2 }

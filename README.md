@@ -2,7 +2,7 @@
 
 A lean multi-agent & workflow kit for **OpenCode V2**, built for **software delivery** (web, app, backend, CLI) and **structured web/market/social research**.
 It provides two primary entry points:
-- **`tech-lead`** — orchestrates software delivery subagents (`explorer`, `architect`, `ui-designer`, `backend-dev`, `frontend-dev`, `tester`, `code-reviewer`) with state in `.workspace/runs/`.
+- **`product-manager`** — orchestrates the contract-first delivery team with state in `.workspace/runs/`; `tech-lead` provides technical governance.
 - **`research-lead`** — orchestrates web, market, social, and knowledge research subagents (`web-collector`, `research-auditor`) with state in `.workspace/research/`.
 
 ---
@@ -54,7 +54,7 @@ Add `.workspace/` to `.gitignore` in each target project:
 
 ## 2. Usage
 
-Open OpenCode in your project directory, select the **`tech-lead`** primary agent, and run the slash command for your task:
+Open OpenCode in your project directory, select the **`product-manager`** primary agent, and run the slash command for your task:
 
 | Use Case | Command |
 | --- | --- |
@@ -74,7 +74,7 @@ Open OpenCode in your project directory, select the **`tech-lead`** primary agen
 ### A. Project Initialization — `/init-project`
 ```text
 explorer (inspects repo)
-  -> tech-lead runs Discovery Q&A (purpose, target users, MVP scope, constraints, UI vibe)
+  -> product-manager runs Discovery Q&A (purpose, target users, MVP scope, constraints, UI vibe)
   -> Proposes Architecture, Tech Stack, DESIGN.md, Project Skills
   -> [User confirms]
   -> Writes AGENTS.md + DESIGN.md (ui-designer) + .opencode/ + .workspace/
@@ -83,23 +83,23 @@ explorer (inspects repo)
 ### B. Feature Delivery — `/feature` → `/plan` → `/task`
 ```text
 1. /feature <description>
-   tech-lead (clarifies ambiguities if needed)
-     -> explorer (writes research.md)
+   product-manager (clarifies ambiguities if needed)
+     -> business-analyst (writes requirements.md)
      -> ui-designer (writes ui-spec.md if UI is involved)
-     -> architect [SPEC] (writes spec.md + ADR)
+     -> solution-architect [SPEC] (writes spec.md + ADR)
      -> GATE 1: User approves spec.md
 
 2. /plan
-   architect [PLAN] (splits into plan.md, tasks.json, briefs/T-xx.md)
+   solution-architect [PLAN] (splits into plan.md, tasks.json, briefs/T-xx.md)
      -> GATE 2: User approves plan & task list
 
 3. /task [T-xx]   (repeats per task)
    backend-dev / frontend-dev / ui-designer (implements 1 scoped task)
-     -> tester (runs real verification commands, must exit 0)
+     -> qa-engineer (runs real verification commands, must exit 0)
      -> code-reviewer (independent diff audit)
      -> On failure: appends Fix Context and retries up to 2 times; >2 retries -> handoff.md
    Once all tasks are DONE:
-     -> tester (full suite) + code-reviewer (full diff)
+     -> qa-engineer (full suite) + code-reviewer (full diff)
      -> GATE 3: User approves Diff / PR before commit
 ```
 
@@ -107,19 +107,19 @@ explorer (inspects repo)
 ```text
 explorer (locates root cause & existing tests)
   -> If API/DB/architecture change is required: STOP and ask user
-  -> tech-lead writes bug brief (briefs/BUG-01.md)
+  -> product-manager writes bug brief (briefs/BUG-01.md)
   -> backend-dev / frontend-dev (adds failing regression test first -> minimal fix)
-  -> tester (verifies exit code 0)
+  -> qa-engineer (verifies exit code 0)
   -> code-reviewer (checks scope & regressions)
   -> Retries up to 2 times on failure
 ```
 
 ### D. Independent Verification & Review — `/test`, `/review`
-- **`/test [scope]`**: dispatches `tester` directly to run real typecheck/lint/test commands and log commands + exit codes to `.workspace/runs/<run-id>/reports/`.
+- **`/test [scope]`**: dispatches `qa-engineer` directly to run real typecheck/lint/test commands and log commands + exit codes to `.workspace/runs/<run-id>/reports/`.
 - **`/review [scope]`**: dispatches `code-reviewer` (fresh context) to audit `git diff` against engineering, security, and `DESIGN.md` standards, separating `BLOCKING` issues from `NON-BLOCKING` suggestions.
 
 ### E. Session Handoff & Progress — `/handoff`, `/resume`, `/status`
-- **`/handoff`**: `tech-lead` writes completed work, current blocker, and next step to `.workspace/runs/<run-id>/handoff.md` so you can switch models or sessions without losing context.
+- **`/handoff`**: `product-manager` writes completed work, current blocker, and next step to `.workspace/runs/<run-id>/handoff.md` so you can switch models or sessions without losing context.
 - **`/resume [run-id]`**: reads `state.json`, `tasks.json`, and `handoff.md` from disk and resumes from the exact stopping point.
 - **`/status`**: reads `state.json` & `tasks.json` (read-only) and prints task progress, gate status, and the recommended next command.
 
@@ -167,3 +167,7 @@ Independent tasks with completed dependencies and disjoint `allowed_paths` may r
 For a generic payment-like feature, use a neutral fixture such as “checkout authorization with an external payment provider” only as documentation input: require AuthN/AuthZ, input validation, idempotency, auditability, security/Tech Lead review, and rollback evidence. The workflow must not hardcode a provider, domain policy, credentials, production deploy, or merge path; secrets are referenced only by secret-manager name/path and never stored in artifacts, logs, or package files.
 
 The installer and npm package include the complete `agents/`, `commands/`, `rules/`, and `skills/` trees, including role contracts and delivery templates. Existing files are backed up before replacement; use `--dry-run` to preview and `--uninstall` to remove installed kit files. Optional connector credentials are opt-in, never bundled, and may be omitted for the free fallback.
+
+QA verification commands remain subject to OpenCode permissions in both modes. If an interactive approval is required, approve the specific verification command in OpenCode; a denied command or interrupted worker must block progression until resolved. Non-interactive runs may stop before Gate 1 if verification cannot execute.
+
+For toolkit contributors, run `node --test scripts/validate-delivery-contracts.test.mjs` and `node scripts/validate-delivery-contracts.mjs`. To inspect an existing run's manifests and available contracts, pass its directory to the latter command. These checks do not replace a live workflow test.

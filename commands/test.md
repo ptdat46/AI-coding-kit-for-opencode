@@ -1,6 +1,6 @@
 ---
 description: Run independent verification (typecheck, lint, tests) and report real command/exit-code evidence
-agent: tester
+agent: qa-engineer
 subagent: true
 ---
 

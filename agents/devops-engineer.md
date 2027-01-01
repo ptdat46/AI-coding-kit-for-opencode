@@ -8,16 +8,7 @@ permissions:
     resource: "*"
     effect: deny
   - action: edit
-    resource: "agents/devops-engineer.md"
-    effect: allow
-  - action: edit
-    resource: "skills/delivery-templates/templates/ci-plan.md"
-    effect: allow
-  - action: edit
-    resource: "skills/delivery-templates/templates/environment-contract.md"
-    effect: allow
-  - action: edit
-    resource: "skills/delivery-templates/templates/release-readiness.md"
+    resource: ".workspace/runs/**"
     effect: allow
   - action: shell
     resource: "*"
