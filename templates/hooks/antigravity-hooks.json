@@ -1,0 +1,23 @@
+{
+  "ai-coding-kit-guardrails": {
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/check-anti-cheating.mjs --staged",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "npm run verify:fast",
+        "timeout": 60
+      }
+    ]
+  }
+}

@@ -1,39 +1,75 @@
 # AI-coding-kit-for-opencode
 
-A lean multi-agent & workflow kit for **OpenCode V2**, built for **software delivery** (web, app, backend, CLI) and **structured web/market/social research**.
+A lean, contract-first multi-agent & workflow kit for **OpenCode**, **Claude Code**, **Codex**, and **Antigravity**, built for **software delivery** (web, app, backend, CLI) and **structured web/market/social research**, reinforced by **mechanical verification gates** (`check-scope`, `check-anti-cheating`, contract validator, and fast/full verify loops).
 It provides two primary entry points:
 - **`product-manager`** — orchestrates the contract-first delivery team with state in `.workspace/runs/`; `tech-lead` provides technical governance.
 - **`research-lead`** — orchestrates web, market, social, and knowledge research subagents (`web-collector`, `research-auditor`) with state in `.workspace/research/`.
 
 ---
 
-## 1. Installation
+## 1. Installation (Multi-Tool)
 
 Requires **Node.js 18+** (Windows, macOS, Linux).
 
 ```bash
+# Default (OpenCode) — backward compatible
 npx github:ptdat46/AI-coding-kit-for-opencode
+
+# Install for specific tools or all 4 at once
+npx github:ptdat46/AI-coding-kit-for-opencode --tools opencode,claude,codex,antigravity --lang vi --yes
+npx github:ptdat46/AI-coding-kit-for-opencode --tools all --lang en --with-hooks --yes
 ```
 
-Useful flags:
+### Platform Mapping
+
+| Core Asset | OpenCode (`~/.config/opencode`) | Claude Code (`~/.claude`) | Codex (`~/.codex`) | Antigravity (`~/.gemini/config`) |
+| --- | --- | --- | --- | --- |
+| Rules / Contract | `AGENTS.md` + `rules/*.md` | Marked block in `CLAUDE.md` | Marked block in `AGENTS.md` | Marked block in `AGENTS.md` (<24KB) |
+| Subagents | `agents/*.md` | `agents/*.md` (adapted frontmatter) | `agents/*.md` | `agents/*.md` |
+| Commands / Workflows | `commands/*.md` | `commands/*.md` | `prompts/*.md` | `workflows/*.md` |
+| Skills | `skills/*` | `skills/*` | `~/.agents/skills/*` | `skills/*` |
+| Mechanical Gates | `scripts/*.mjs` | `scripts/*.mjs` | `scripts/*.mjs` | `scripts/*.mjs` |
+| Guardrail Hooks | `opencode.jsonc` permissions | `ai-coding-kit-hooks.example.json` (`--with-hooks` merges `settings.json`) | git `pre-commit.sh` template | `ai-coding-kit-hooks.example.json` (`--with-hooks` merges `hooks.json`) |
+
+### Mechanical Guardrails (Toolkit & Target Projects)
+
+Instead of relying on prose reminders alone, the kit ships zero-dependency Node.js gates:
+
+```bash
+# Fast edit-loop verification (syntax + unit tests)
+npm run verify:fast
+
+# Full verification (fast + contracts + anti-cheating + all-tool dry-run)
+npm run check
+
+# Enforce task allowed_paths against git diff
+node scripts/check-scope.mjs --tasks .workspace/runs/<run-id>/tasks.json --task T-01
+
+# Block skipped tests, bare @ts-ignore / eslint-disable / noqa, --no-verify, and hardcoded secrets
+node scripts/check-anti-cheating.mjs --staged
+```
+
+Hook templates for target projects are in `templates/hooks/` (`antigravity-hooks.json`, `claude-settings-hooks.json`, `pre-commit.sh`).
+
+### Useful Flags
 
 ```bash
 # Non-interactive install with a preset working language (vi or en)
 npx github:ptdat46/AI-coding-kit-for-opencode --lang en --yes
 npx github:ptdat46/AI-coding-kit-for-opencode --lang vi --yes
 
-# Configure optional web/social scraper MCP keys during install (or omit to auto-fallback to free tools)
+# Configure optional web/social scraper MCP keys during install (OpenCode)
 npx github:ptdat46/AI-coding-kit-for-opencode --lang vi --firecrawl-key fc-xxx --apify-token apify_api_xxx --yes
 npx github:ptdat46/AI-coding-kit-for-opencode --lang vi --scrapling --yes
 
 # Preview files without modifying anything
-npx github:ptdat46/AI-coding-kit-for-opencode --dry-run
+npx github:ptdat46/AI-coding-kit-for-opencode --tools all --dry-run
 
 # Overwrite existing opencode.jsonc (automatic backup created first)
 npx github:ptdat46/AI-coding-kit-for-opencode --force-config
 
-# Uninstall kit agents, commands, rules, and skills
-npx github:ptdat46/AI-coding-kit-for-opencode --uninstall
+# Uninstall kit files from selected tool(s) (preserves user content outside marked blocks)
+npx github:ptdat46/AI-coding-kit-for-opencode --tools all --uninstall
 ```
 
 Verify installation:

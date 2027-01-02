@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { pathsOverlap } from './lib/path-match.mjs';
 
 const runDirectory = process.argv[2];
 const ROOT = path.resolve(runDirectory ?? 'fixtures/multi-agent-delivery');
@@ -20,51 +21,6 @@ const phases = new Set(['INTAKE', 'RESEARCH', 'ANALYSIS', 'ARCHITECTURE', 'PLAN'
 const approvalStatuses = new Set(['PENDING', 'APPROVED', 'REJECTED']);
 const taskSchema = JSON.parse(fs.readFileSync(fileURLToPath(new URL('../skills/delivery-templates/templates/tasks.schema.json', import.meta.url)), 'utf8'));
 const taskProperties = taskSchema.$defs.task.properties;
-
-function normalizeWritePath(value) {
-  return value.trim().replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/+$/, '') || '.';
-}
-
-function hasGlob(value) {
-  return value.includes('*') || value.includes('?') || value.includes('[') || value.includes('{');
-}
-
-function globRegex(pattern) {
-  let source = '^';
-  for (let index = 0; index < pattern.length; index += 1) {
-    const char = pattern[index];
-    if (char === '*' && pattern[index + 1] === '*') { source += '.*'; index += 1; }
-    else if (char === '*') source += '[^/]*';
-    else if (char === '?') source += '[^/]';
-    else source += /[.+^$()|[\]{}]/.test(char) ? `\\${char}` : char;
-  }
-  return new RegExp(`${source}/?$`);
-}
-
-function pathPrefix(value) {
-  const prefix = value.split(/[*?[{]/, 1)[0].replace(/\/+$/, '');
-  return prefix || '.';
-}
-
-function pathsOverlap(left, right) {
-  const a = normalizeWritePath(left);
-  const b = normalizeWritePath(right);
-  if (a === b || a === '.' || b === '.') return true;
-  const aGlob = hasGlob(a);
-  const bGlob = hasGlob(b);
-  if (!aGlob && !bGlob) return a.startsWith(`${b}/`) || b.startsWith(`${a}/`);
-  if (aGlob && !bGlob) {
-    const prefix = pathPrefix(a);
-    return globRegex(a).test(b) || b === prefix || b.startsWith(`${prefix}/`);
-  }
-  if (!aGlob && bGlob) {
-    const prefix = pathPrefix(b);
-    return globRegex(b).test(a) || a === prefix || a.startsWith(`${prefix}/`);
-  }
-  const aPrefix = pathPrefix(a);
-  const bPrefix = pathPrefix(b);
-  return aPrefix === bPrefix || aPrefix.startsWith(`${bPrefix}/`) || bPrefix.startsWith(`${aPrefix}/`);
-}
 
 function validateContract(file, expectValid = true) {
   const value = readJson(file);
@@ -91,7 +47,15 @@ function validateContract(file, expectValid = true) {
         if (artifact.required) fail(`${relative(file)}: missing artifact path ${artifact.path}`);
       }
       else if (!fs.realpathSync(artifactFile).startsWith(`${fs.realpathSync(ROOT)}${path.sep}`) || !fs.statSync(artifactFile).isFile()) fail(`${relative(file)}: unsafe artifact path ${artifact.path}`);
-      else if (typeof artifact.sha256 === 'string' && crypto.createHash('sha256').update(fs.readFileSync(artifactFile)).digest('hex') !== artifact.sha256.toLowerCase()) fail(`${relative(file)}: artifact hash mismatch`);
+      else if (typeof artifact.sha256 === 'string') {
+        const expectedHash = artifact.sha256.toLowerCase();
+        const rawBuf = fs.readFileSync(artifactFile);
+        const rawHash = crypto.createHash('sha256').update(rawBuf).digest('hex');
+        const lfHash = !rawBuf.includes(0)
+          ? crypto.createHash('sha256').update(Buffer.from(rawBuf.toString('utf8').replace(/\r\n/g, '\n'), 'utf8')).digest('hex')
+          : rawHash;
+        if (rawHash !== expectedHash && lfHash !== expectedHash) fail(`${relative(file)}: artifact hash mismatch`);
+      }
     }
   }
   const valid = errors.length === before;

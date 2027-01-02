@@ -1,6 +1,13 @@
 # AI-coding-kit-for-opencode — Global Contract
 
-Core engineering, security, UI, and language rules live in `~/.config/opencode/rules/*.md`. Project-specific purpose, stack, verification commands, and visual tokens live in each project's root `AGENTS.md` and `DESIGN.md`.
+Multi-tool agent & workflow kit supporting **OpenCode**, **Claude Code**, **Codex**, and **Antigravity**. Core engineering, security, UI, and language rules live in `rules/*.md` (compiled into each tool's global rule file by the installer). Project-specific goals, design principles, empirical verification, mechanical commands, and visual tokens live in each project's root `AGENTS.md` and `DESIGN.md`.
+
+## Mechanical Guardrails
+- `npm run verify:fast` — fast syntax + unit test feedback loop (run after small edits).
+- `npm run check` (`verify`) — full gate: syntax + unit tests + delivery contract validator + anti-cheating gate + all-tool installer dry-run.
+- `scripts/check-scope.mjs` — enforces `allowed_paths` against `git diff` / `tasks.json`.
+- `scripts/check-anti-cheating.mjs` — blocks skipped tests, bare typecheck/lint bypasses, `--no-verify`, and hardcoded secrets.
+- Hook templates live in `templates/hooks/` (`antigravity-hooks.json`, `claude-settings-hooks.json`, `pre-commit.sh`).
 
 ## Communication Language
 - Always follow `~/.config/opencode/rules/language.md` (and any per-project `Working Language` override in root `AGENTS.md`) for all user-facing Q&A, Gate summaries, plans, and explanations.

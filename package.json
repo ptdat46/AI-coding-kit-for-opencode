@@ -7,8 +7,17 @@
   "bin": {
     "ai-coding-kit-for-opencode": "./bin/install.mjs"
   },
+  "scripts": {
+    "verify:fast": "node scripts/verify.mjs --fast",
+    "verify": "node scripts/verify.mjs",
+    "check": "node scripts/verify.mjs",
+    "test": "node --test scripts/*.test.mjs adapters/*.test.mjs"
+  },
   "files": [
     "bin/",
+    "adapters/",
+    "scripts/",
+    "templates/",
     "agents/",
     "commands/",
     "rules/",
